@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usuarios - Smart Market Admin</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles2.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <style>
+    .au-wrap{max-width:1080px;margin:0 auto;padding:38px 20px;}
+    .au-top{margin-bottom:26px;}
+    .au-top h1{font-family:'Playfair Display',serif;font-size:1.85rem;color:var(--negro);margin-bottom:3px;}
+    .au-top p{color:var(--gris-texto);font-size:0.85rem;}
+    .au-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:22px;}
+    .au-stat-box{background:white;border:1px solid var(--crema-2);border-radius:var(--radius);padding:16px 18px;display:flex;align-items:center;gap:13px;}
+    .au-stat-icon{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+    .icon-blue{background:#dbeafe;color:#1d4ed8;}
+    .icon-green{background:#dcfce7;color:#15803d;}
+    .icon-amber{background:#fef9c3;color:#a16207;}
+    .au-stat-num{font-size:1.6rem;font-weight:700;color:var(--negro);line-height:1;font-family:'Playfair Display',serif;}
+    .au-stat-lbl{font-size:0.72rem;color:var(--gris-texto);margin-top:2px;}
+    .au-search{background:white;border:1px solid var(--crema-2);border-radius:var(--radius);padding:12px 16px;display:flex;gap:9px;align-items:center;margin-bottom:14px;}
+    .au-search i{color:var(--gris-texto);}
+    .au-search input{flex:1;border:none;outline:none;font-size:0.88rem;font-family:inherit;color:var(--negro);background:transparent;}
+    .au-search input::placeholder{color:var(--gris-texto);}
+    .au-search-btn{background:var(--negro);color:white;border:none;border-radius:var(--radius-sm);padding:6px 14px;font-size:0.8rem;font-weight:600;cursor:pointer;font-family:inherit;transition:var(--transition);}
+    .au-search-btn:hover{background:var(--rojo);}
+    .au-list{display:flex;flex-direction:column;gap:9px;}
+    .au-card{background:white;border:1px solid var(--crema-2);border-radius:var(--radius);padding:15px 18px;display:flex;align-items:center;gap:13px;flex-wrap:wrap;transition:box-shadow 0.2s;}
+    .au-card:hover{box-shadow:var(--sombra-md);}
+    .au-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.95rem;color:white;flex-shrink:0;background:linear-gradient(135deg,var(--rojo),var(--dorado));}
+    .au-av.is-admin{background:linear-gradient(135deg,var(--negro),#374151);}
+    .au-user-info{flex:1;min-width:155px;}
+    .au-user-info strong{display:block;font-size:0.9rem;color:var(--negro);}
+    .au-user-info span{font-size:0.78rem;color:var(--gris-texto);}
+    .au-badges{display:flex;gap:5px;flex-wrap:wrap;align-items:center;}
+    .au-badge{padding:2px 9px;border-radius:20px;font-size:0.7rem;font-weight:600;}
+    .badge-admin{background:#fef9c3;color:#92400e;}
+    .badge-usuario{background:var(--crema);color:var(--gris-texto);}
+    .badge-activo{background:#dcfce7;color:#15803d;}
+    .badge-bloqueado{background:#fee2e2;color:#b91c1c;}
+    .au-fecha{font-size:0.72rem;color:var(--gris-texto);white-space:nowrap;}
+    .au-actions{display:flex;gap:5px;flex-wrap:wrap;}
+    .au-btn{padding:5px 12px;border-radius:6px;font-size:0.74rem;font-weight:600;border:1px solid transparent;cursor:pointer;font-family:inherit;transition:all 0.15s;}
+    .au-btn-bloquear{background:#fee2e2;color:#b91c1c;border-color:#fecaca;}
+    .au-btn-bloquear:hover{background:#dc2626;color:white;}
+    .au-btn-activar{background:#dcfce7;color:#15803d;border-color:#bbf7d0;}
+    .au-btn-activar:hover{background:#16a34a;color:white;}
+    .au-btn-admin{background:var(--crema);color:var(--negro);border-color:var(--crema-2);}
+    .au-btn-admin:hover{background:var(--negro);color:white;}
+    .au-btn-eliminar{background:var(--crema);color:var(--gris-texto);border-color:var(--crema-2);}
+    .au-btn-eliminar:hover{background:#ef4444;color:white;border-color:#ef4444;}
+    .au-empty{background:white;border:1px solid var(--crema-2);border-radius:var(--radius);text-align:center;padding:52px 20px;color:var(--gris-texto);}
+    .au-empty i{font-size:2.2rem;display:block;margin-bottom:11px;opacity:0.35;}
+    @media(max-width:640px){.au-stats{grid-template-columns:1fr;}.au-card{flex-direction:column;align-items:flex-start;}}
+  </style>
+</head>
+<body>
+
+<div id="accessDenied" style="display:none;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:40px;">
+  <i class="fas fa-lock" style="font-size:4rem;color:var(--rojo);margin-bottom:18px;opacity:0.45;"></i>
+  <h2 style="font-family:'Playfair Display',serif;margin-bottom:9px;">Solo para administradores</h2>
+  <a href="mi-cuenta.html" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Iniciar Sesion</a>
+</div>
+
+<div id="adminContent" style="display:none;">
+<div class="au-wrap">
+
+  <div class="au-top">
+    <h1>Gestion de Usuarios</h1>
+    <p>Administra las cuentas registradas en Smart Market</p>
+  </div>
+
+  <div class="au-stats">
+    <div class="au-stat-box">
+      <div class="au-stat-icon icon-blue"><i class="fas fa-users"></i></div>
+      <div><div class="au-stat-num" id="statTotal">—</div><div class="au-stat-lbl">Total usuarios</div></div>
+    </div>
+    <div class="au-stat-box">
+      <div class="au-stat-icon icon-green"><i class="fas fa-user-check"></i></div>
+      <div><div class="au-stat-num" id="statActivos">—</div><div class="au-stat-lbl">Activos</div></div>
+    </div>
+    <div class="au-stat-box">
+      <div class="au-stat-icon icon-amber"><i class="fas fa-shield-alt"></i></div>
+      <div><div class="au-stat-num" id="statAdmins">—</div><div class="au-stat-lbl">Administradores</div></div>
+    </div>
+  </div>
+
+  <div class="au-search">
+    <i class="fas fa-search"></i>
+    <input type="text" id="searchInput" placeholder="Buscar por nombre o correo..." oninput="filterUsers()">
+    <button class="au-search-btn" onclick="filterUsers()">Buscar</button>
+  </div>
+
+  <div class="au-list" id="userCards">
+    <div class="au-empty"><i class="fas fa-spinner fa-spin"></i><p>Cargando usuarios...</p></div>
+  </div>
+
+</div>
+</div>
+
+<script src="script.js"></script>
+<script>
+var allUsers = [];
+
+document.addEventListener('authReady', function() {
+  if (!isAdmin()) {
+    document.getElementById('accessDenied').style.display = 'flex';
+    return;
+  }
+  document.getElementById('adminContent').style.display = 'block';
+  loadUsers();
+});
+
+function loadUsers() {
+  document.getElementById('userCards').innerHTML = '<div class="au-empty"><i class="fas fa-spinner fa-spin"></i><p>Cargando...</p></div>';
+  getAllUsers(function(users) {
+    allUsers = users;
+    document.getElementById('statTotal').textContent   = users.length;
+    document.getElementById('statActivos').textContent = users.filter(function(u){ return u.activo; }).length;
+    document.getElementById('statAdmins').textContent  = users.filter(function(u){ return u.role === 'admin'; }).length;
+    renderCards(users);
+  });
+}
+
+function filterUsers() {
+  var q = (document.getElementById('searchInput').value || '').toLowerCase();
+  var filtered = q
+    ? allUsers.filter(function(u){ return (u.nombre||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q); })
+    : allUsers;
+  renderCards(filtered);
+}
+
+function renderCards(users) {
+  var cont = document.getElementById('userCards');
+  if (!users.length) {
+    cont.innerHTML = '<div class="au-empty"><i class="fas fa-user-slash"></i><p>No se encontraron usuarios.</p></div>';
+    return;
+  }
+  var html = '';
+  users.forEach(function(u) {
+    var esAdmin  = u.role === 'admin';
+    var esActivo = u.activo;
+    var inicial  = (u.nombre || u.email || 'U')[0].toUpperCase();
+    html += '<div class="au-card">'
+      + '<div class="au-av' + (esAdmin ? ' is-admin' : '') + '">' + inicial + '</div>'
+      + '<div class="au-user-info">'
+      + '<strong>' + (u.nombre || 'Sin nombre') + '</strong>'
+      + '<span>' + (u.email || '') + '</span>'
+      + '</div>'
+      + '<div class="au-badges">'
+      + '<span class="au-fecha"><i class="fas fa-calendar-alt" style="margin-right:3px;opacity:.55;"></i>' + (u.fechaRegistro || '—') + '</span>'
+      + '<span class="au-badge ' + (esAdmin ? 'badge-admin' : 'badge-usuario') + '">' + (esAdmin ? 'Admin' : 'Usuario') + '</span>'
+      + '<span class="au-badge ' + (esActivo ? 'badge-activo' : 'badge-bloqueado') + '">' + (esActivo ? 'Activo' : 'Bloqueado') + '</span>'
+      + '</div>'
+      + '<div class="au-actions">'
+      + '<button class="au-btn ' + (esActivo ? 'au-btn-bloquear' : 'au-btn-activar') + '" onclick="toggleBlocked(\'' + u.uid + '\',' + esActivo + ')">'
+      + (esActivo ? 'Bloquear' : 'Activar') + '</button>'
+      + '<button class="au-btn au-btn-admin" onclick="toggleAdmin(\'' + u.uid + '\',\'' + u.role + '\')">'
+      + (esAdmin ? 'Quitar admin' : 'Hacer admin') + '</button>'
+      + '<button class="au-btn au-btn-eliminar" onclick="doDeleteUser(\'' + u.uid + '\',\'' + (u.nombre||u.email) + '\')">Eliminar</button>'
+      + '</div></div>';
+  });
+  cont.innerHTML = html;
+}
+
+function toggleBlocked(uid, activo) {
+  updateUserField(uid, { activo: !activo }).then(function() {
+    showNotification(activo ? 'Usuario bloqueado' : 'Usuario activado', 'info');
+    loadUsers();
+  });
+}
+
+function toggleAdmin(uid, role) {
+  var newRole = role === 'admin' ? 'user' : 'admin';
+  updateUserField(uid, { role: newRole }).then(function() {
+    showNotification('Rol actualizado a ' + newRole, 'info');
+    loadUsers();
+  });
+}
+
+function doDeleteUser(uid, name) {
+  if (!confirm('Eliminar el registro de ' + name + '? (solo elimina datos de la BD)')) return;
+  deleteUserDoc(uid).then(function() {
+    showNotification('Usuario eliminado', 'info');
+    loadUsers();
+  });
+}
+</script>
+</body>
+</html>

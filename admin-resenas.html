@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moderación de Reseñas - Smart Market</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles2.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body style="background:var(--crema);">
+
+<div id="accessDenied" style="display:none;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:40px;">
+  <i class="fas fa-lock" style="font-size:4rem;color:var(--naranja);margin-bottom:18px;opacity:0.5;"></i>
+  <h2 style="font-family:'Playfair Display',serif;margin-bottom:9px;">Solo para administradores</h2>
+  <a href="mi-cuenta.html" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Iniciar Sesión</a>
+</div>
+
+<div id="adminContent" style="display:none;max-width:860px;margin:0 auto;padding:38px 20px;">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:14px;">
+    <div>
+      <h1 style="font-family:'Playfair Display',serif;font-size:1.9rem;color:var(--negro);margin-bottom:4px;">Moderación de Reseñas</h1>
+      <p style="color:var(--gris-texto);font-size:0.87rem;">Aprueba, quita o elimina reseñas de la página pública</p>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" id="btnPending" onclick="showTab('pending')" style="font-size:0.83rem;padding:9px 18px;">
+        <i class="fas fa-clock"></i> Pendientes
+        <span id="pendingCount" style="background:rgba(255,255,255,0.28);border-radius:20px;padding:1px 7px;margin-left:4px;font-size:0.75rem;">0</span>
+      </button>
+      <button class="btn btn-outline" id="btnApproved" onclick="showTab('approved')" style="font-size:0.83rem;padding:9px 18px;">
+        <i class="fas fa-check-circle"></i> Aprobadas
+        <span id="approvedCount" style="background:rgba(0,0,0,0.07);border-radius:20px;padding:1px 7px;margin-left:4px;font-size:0.75rem;">0</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="reviewsList"></div>
+</div>
+
+<script src="script.js"></script>
+<script>
+var currentTab = 'pending';
+
+document.addEventListener('authReady', function() {
+  if (!isAdmin()) {
+    document.getElementById('accessDenied').style.display = 'flex';
+    return;
+  }
+  document.getElementById('adminContent').style.display = 'block';
+  loadReviews();
+});
+
+function showTab(tab) {
+  currentTab = tab;
+  var btnP = document.getElementById('btnPending');
+  var btnA = document.getElementById('btnApproved');
+
+  if (tab === 'pending') {
+    btnP.className = 'btn btn-primary';
+    btnA.className = 'btn btn-outline';
+  } else {
+    btnP.className = 'btn btn-outline';
+    btnA.className = 'btn btn-primary';
+  }
+  btnP.style.fontSize = '0.83rem'; btnP.style.padding = '9px 18px';
+  btnA.style.fontSize = '0.83rem'; btnA.style.padding = '9px 18px';
+  loadReviews();
+}
+
+function updateCounts() {
+  if (!firebase || !firebase.firestore) return;
+  firebase.firestore().collection('reviews').get().then(function(snap) {
+    var pending = 0, approved = 0;
+    snap.forEach(function(d){
+      if (d.data().aprobada) approved++;
+      else pending++;
+    });
+    document.getElementById('pendingCount').textContent  = pending;
+    document.getElementById('approvedCount').textContent = approved;
+  }).catch(function(e){ console.warn('No se pudo contar:', e); });
+}
+
+function loadReviews() {
+  var list = document.getElementById('reviewsList');
+  list.innerHTML = '<div style="text-align:center;padding:38px;color:var(--gris-texto);"><i class="fas fa-spinner fa-spin"></i> Cargando...</div>';
+  updateCounts();
+
+  var aprobadaVal = (currentTab === 'approved');
+
+  firebase.firestore()
+    .collection('reviews')
+    .where('aprobada', '==', aprobadaVal)
+    .get()
+    .then(function(snap) {
+      var reviews = [];
+      snap.forEach(function(doc){
+        reviews.push(Object.assign({id: doc.id}, doc.data()));
+      });
+      // Ordenar por fecha desc localmente
+      reviews.sort(function(a, b){
+        var fa = a.fecha && a.fecha.seconds ? a.fecha.seconds : 0;
+        var fb = b.fecha && b.fecha.seconds ? b.fecha.seconds : 0;
+        return fb - fa;
+      });
+      renderReviews(reviews);
+    })
+    .catch(function(err){
+      console.error('Error cargando reseñas:', err);
+      list.innerHTML = '<div style="text-align:center;padding:32px;color:var(--gris-texto);">Error al cargar. Intenta de nuevo.</div>';
+    });
+}
+
+function renderReviews(reviews) {
+  var list = document.getElementById('reviewsList');
+
+  if (!reviews || !reviews.length) {
+    list.innerHTML = '<div style="background:white;border-radius:var(--radius);padding:52px 20px;text-align:center;color:var(--gris-texto);border:1px solid var(--crema-2);">'
+      + '<i class="fas fa-' + (currentTab === 'pending' ? 'check-circle' : 'star') + '" style="font-size:2.5rem;color:var(--naranja);opacity:0.25;display:block;margin-bottom:13px;"></i>'
+      + '<p>' + (currentTab === 'pending' ? '¡Todo al día! No hay reseñas pendientes.' : 'No hay reseñas aprobadas aún.') + '</p></div>';
+    return;
+  }
+
+  var html = '';
+  reviews.forEach(function(r) {
+    html += '<div style="background:white;border-radius:var(--radius);padding:22px;margin-bottom:13px;box-shadow:var(--sombra-sm);border:1px solid var(--crema-2);">'
+      + '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:11px;">'
+      + '<div>'
+      + '<strong style="color:var(--negro);font-size:0.95rem;">' + (r.nombre || 'Usuario') + '</strong>'
+      + '<div style="color:var(--naranja);font-size:1rem;margin-top:3px;">' + renderStars(r.rating) + '</div>'
+      + '</div>'
+      + '<span style="font-size:0.76rem;color:var(--gris-texto);">' + (r.fechaStr || '') + '</span>'
+      + '</div>'
+      + (r.titulo ? '<strong style="display:block;margin-bottom:5px;font-size:0.9rem;">"' + r.titulo + '"</strong>' : '')
+      + '<p style="color:var(--gris-texto);font-style:italic;font-size:0.88rem;margin-bottom:14px;line-height:1.7;">"' + r.comentario + '"</p>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;">';
+
+    if (!r.aprobada) {
+      html += '<button onclick="doApprove(\'' + r.id + '\')" style="padding:7px 16px;background:var(--verde);color:white;border-radius:50px;font-size:0.82rem;font-weight:600;border:none;cursor:pointer;">'
+            + '<i class="fas fa-check"></i> Aprobar y publicar</button>';
+    } else {
+      html += '<button onclick="doUnapprove(\'' + r.id + '\')" style="padding:7px 16px;background:var(--negro);color:white;border-radius:50px;font-size:0.82rem;font-weight:600;border:none;cursor:pointer;">'
+            + '<i class="fas fa-eye-slash"></i> Quitar de la web</button>';
+    }
+
+    html += '<button onclick="doDelete(\'' + r.id + '\')" style="padding:7px 16px;background:#ef4444;color:white;border-radius:50px;font-size:0.82rem;font-weight:600;border:none;cursor:pointer;">'
+          + '<i class="fas fa-trash"></i> Eliminar</button>'
+          + '</div></div>';
+  });
+  list.innerHTML = html;
+}
+
+function doApprove(id) {
+  firebase.firestore().collection('reviews').doc(id).update({ aprobada: true })
+    .then(function(){
+      showNotification('Reseña publicada en la web', 'success');
+      loadReviews();
+    })
+    .catch(function(e){
+      console.error(e);
+      showNotification('Error al aprobar', 'error');
+    });
+}
+
+function doUnapprove(id) {
+  firebase.firestore().collection('reviews').doc(id).update({ aprobada: false })
+    .then(function(){
+      showNotification('Reseña quitada de la web', 'info');
+      loadReviews();
+    })
+    .catch(function(e){
+      console.error(e);
+      showNotification('Error al quitar', 'error');
+    });
+}
+
+function doDelete(id) {
+  if (!confirm('¿Eliminar esta reseña permanentemente? Esta acción no se puede deshacer.')) return;
+  firebase.firestore().collection('reviews').doc(id).delete()
+    .then(function(){
+      showNotification('Reseña eliminada', 'info');
+      loadReviews();
+    })
+    .catch(function(e){
+      console.error(e);
+      showNotification('Error al eliminar', 'error');
+    });
+}
+</script>
+</body>
+</html>

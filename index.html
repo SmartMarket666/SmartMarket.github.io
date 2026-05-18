@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Market - Abarrotes y Cremería</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles2.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar"><div class="container"><div class="top-bar-content">
+  <div class="contact-info">
+    <span><i class="fas fa-phone"></i> 56 3621 7324</span>
+    <span><i class="fas fa-envelope"></i> 666smartmarket666@gmail.com</span>
+  </div>
+  <div class="social-links">
+    <a href="https://facebook.com/TU_PAGINA" target="_blank"><i class="fab fa-facebook"></i></a>
+    <a href="https://instagram.com/market8766/?utm_source=ig_web_button_share_sheet" target="_blank"><i class="fab fa-instagram"></i></a>
+    <a href="https://wa.me/5215636217324" target="_blank"><i class="fab fa-whatsapp"></i></a>
+  </div>
+</div></div></div>
+
+<!-- HEADER -->
+<header class="main-header" id="mainHeader">
+  <div class="header-inner container">
+    <div class="logo-block">
+      <img src="imagenes/Logo.png" alt="Smart Market" class="logo-img" onerror="this.style.display='none'">
+      <div class="logo-text">
+        <div class="logo-name"><span class="logo-smart">Smart</span><span class="logo-market">Market</span></div>
+        <p class="logo-sub">Abarrotes &amp; Cremería</p>
+      </div>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Buscar productos...">
+      <button class="search-btn"><i class="fas fa-search"></i></button>
+    </div>
+    <div class="header-actions">
+      <a href="mi-cuenta.html" class="header-btn" id="accountBtn">
+        <i class="fas fa-user-circle"></i><span id="headerUserLabel">Mi Cuenta</span>
+      </a>
+      <a href="pedidos.html" class="header-btn cart-btn">
+        <i class="fas fa-shopping-bag"></i><span>Carrito</span><span class="cart-count">0</span>
+      </a>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+  <nav class="main-nav" id="mainNav"><div class="container"><ul>
+    <li><a href="index.html" class="active"><i class="fas fa-home"></i> Inicio</a></li>
+    <li><a href="quienes-somos.html"><i class="fas fa-store"></i> Nosotros</a></li>
+    <li><a href="catalogo.html"><i class="fas fa-th-large"></i> Catálogo</a></li>
+    <li><a href="pedidos.html"><i class="fas fa-shopping-bag"></i> Pedido</a></li>
+    <li><a href="contacto.html"><i class="fas fa-map-marker-alt"></i> Contacto</a></li>
+  </ul></div></nav>
+</header>
+
+<!-- ============================================================
+     HERO SLIDER
+     Para cambiar las imágenes:
+     1. Guarda tus fotos en la carpeta imagenes/
+     2. Cambia el src de cada <img class="slide-bg-img">
+     ============================================================ -->
+<div class="hero-slider">
+  <div class="slider-track" id="sliderTrack">
+
+    <!-- SLIDE 1 — Cambia src a: imagenes/slider1.jpg -->
+    <div class="slide">
+      <img src="imagenes/slider1.jpg" alt="Smart Market" class="slide-bg-img"
+           onerror="this.closest('.slide').querySelector('.slide-overlay').style.opacity='0';this.closest('.slide').style.background='linear-gradient(135deg,var(--naranja),#b86c05)';this.remove()">
+      <div class="slide-overlay"></div>
+      <div class="slide-content">
+        <span class="slide-tag">Bienvenido</span>
+        <h2>Todo para tu <em>despensa</em>, cerca de ti</h2>
+        <p>Cremería fresca, abarrotes, bebidas y botanas. Calidad garantizada todos los días.</p>
+        <a href="catalogo.html" class="btn-slide"><i class="fas fa-th-large"></i> Ver Catálogo</a>
+      </div>
+    </div>
+
+    <!-- SLIDE 2 — Cambia src a: imagenes/slider2.jpg -->
+    <div class="slide">
+      <img src="imagenes/slider2.png" alt="Cremería" class="slide-bg-img"
+           onerror="this.closest('.slide').querySelector('.slide-overlay').style.opacity='0';this.closest('.slide').style.background='linear-gradient(135deg,#b86c05,var(--negro))';this.remove()">
+      <div class="slide-overlay"></div>
+      <div class="slide-content">
+        <span class="slide-tag">Cremería</span>
+        <h2>Lácteos <em>frescos</em> cada día</h2>
+        <p>Leche, quesos, yogurt y crema de las mejores marcas para tu familia.</p>
+        <a href="catalogo.html?cat=cremeria" class="btn-slide"><i class="fas fa-cheese"></i> Ver Cremería</a>
+      </div>
+    </div>
+
+    <!-- SLIDE 3 — Cambia src a: imagenes/slider3.jpg -->
+    <div class="slide">
+      <img src="imagenes/slider3.jpg" alt="Smart Market" class="slide-bg-img"
+           onerror="this.closest('.slide').querySelector('.slide-overlay').style.opacity='0';this.closest('.slide').style.background='linear-gradient(135deg,var(--negro),#b86c05)';this.remove()">
+      <div class="slide-overlay"></div>
+      <div class="slide-content">
+        <span class="slide-tag">Tu tienda de confianza</span>
+        <h2>Abiertos <em>todos los días</em> para ti</h2>
+        <p>Lunes a Domingo 9am–10pm Te esperamos.</p>
+        <a href="contacto.html" class="btn-slide"><i class="fas fa-map-marker-alt"></i> Cómo Llegarnos</a>
+      </div>
+    </div>
+
+  </div>
+  <button class="slider-arrow prev" onclick="changeSlide(-1)"><i class="fas fa-chevron-left"></i></button>
+  <button class="slider-arrow next" onclick="changeSlide(1)"><i class="fas fa-chevron-right"></i></button>
+  <div class="slider-dots" id="sliderDots"></div>
+</div>
+
+<!-- BIENVENIDA -->
+<section class="welcome-section">
+  <div class="container">
+    <div class="welcome-grid">
+      <div class="welcome-info">
+        <span class="welcome-eyebrow">Smart Market</span>
+        <h2>Tu tienda de <strong>abarrotes y cremería</strong> de confianza</h2>
+        <p>Encontrarás todo lo que necesitas para tu hogar: los mejores productos de cremería frescos, abarrotes de calidad, bebidas y botanas. Atendemos con gusto todos los días de la semana.</p>
+        <ul class="welcome-data">
+          <li><i class="fas fa-clock"></i> Lun–Dom 9am–10pm</li>
+          <li><i class="fas fa-truck"></i> Entrega a domicilio</li>
+          <li><i class="fas fa-mobile-alt"></i> Pedidos en línea</li>
+        </ul>
+        <a href="quienes-somos.html" class="btn btn-primary">Conoce nuestra historia</a>
+      </div>
+      <div class="welcome-categories">
+        <a href="catalogo.html?cat=cremeria" class="wc-item wc-naranja">
+          <i class="fas fa-cheese"></i>
+          <div><strong>Cremería</strong><span>Leche, quesos, yogurt frescos</span></div>
+        </a>
+        <a href="catalogo.html?cat=abarrotes" class="wc-item wc-tierra">
+          <i class="fas fa-box-open"></i>
+          <div><strong>Abarrotes</strong><span>Arroz, frijol, pasta y básicos</span></div>
+        </a>
+        <a href="catalogo.html?cat=bebidas" class="wc-item wc-oliva">
+          <i class="fas fa-glass-whiskey"></i>
+          <div><strong>Bebidas</strong><span>Refrescos, agua, jugos y más</span></div>
+        </a>
+        <a href="catalogo.html?cat=botanas" class="wc-item wc-mostaza">
+          <i class="fas fa-cookie-bite"></i>
+          <div><strong>Botanas</strong><span>Todo para el antojo</span></div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFICIOS -->
+<section class="beneficios-section">
+  <div class="container">
+    <div class="section-header centered">
+      <span class="section-eyebrow">¿Por qué elegirnos?</span>
+      <h2>Lo que nos hace diferentes</h2>
+    </div>
+    <div class="beneficios-grid">
+      <div class="beneficio-card">
+        <i class="fas fa-leaf"></i>
+        <h3>Productos Frescos</h3>
+        <p>Surtido diario de cremería y perecederos para garantizar la mejor calidad.</p>
+      </div>
+      <div class="beneficio-card">
+        <i class="fas fa-truck"></i>
+        <h3>Entrega a Domicilio</h3>
+        <p>Llevamos tu pedido el mismo día. Pide por WhatsApp y lo recibiste en casa.</p>
+      </div>
+      <div class="beneficio-card">
+        <i class="fas fa-tags"></i>
+        <h3>Precios Justos</h3>
+        <p>Competitivos y honestos. Sin sorpresas en la caja registradora.</p>
+      </div>
+      <div class="beneficio-card">
+        <i class="fas fa-heart"></i>
+        <h3>Atención Personal</h3>
+        <p>Más de 10 años sirviendo a la comunidad con calidez y compromiso.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALERÍA DE INSTALACIONES -->
+<section class="gallery-section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-eyebrow">Nuestra Tienda</span>
+        <h2>Conoce nuestras instalaciones</h2>
+      </div>
+      <a href="quienes-somos.html" class="btn btn-outline">Ver más <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="gallery-grid">
+      <!-- FOTO GRANDE — reemplaza: imagenes/instalacion1.jpg -->
+      <div class="gallery-item">
+        <img src="imagenes/instalacion1.jpg" alt="Interior Smart Market"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="gallery-placeholder" style="display:none">
+          <i class="fas fa-store"></i>
+          <span>Agrega tu foto aquí<br>(imagenes/instalacion1.jpg)</span>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <img src="imagenes/instalacion2.jpg" alt="Productos Smart Market"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="gallery-placeholder" style="display:none">
+          <i class="fas fa-cheese"></i>
+          <span>Agrega tu foto<br>(imagenes/instalacion2.jpg)</span>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <img src="imagenes/instalacion3.jpg" alt="Entrada Smart Market"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="gallery-placeholder" style="display:none">
+          <i class="fas fa-box-open"></i>
+          <span>Agrega tu foto<br>(imagenes/instalacion3.jpg)</span>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <img src="imagenes/instalacion4.jpg" alt="Cremería Smart Market"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="gallery-placeholder" style="display:none">
+          <i class="fas fa-glass-whiskey"></i>
+          <span>Agrega tu foto<br>(imagenes/instalacion4.jpg)</span>
+        </div>
+      </div>
+      <div class="gallery-item">
+        <img src="imagenes/instalacion5.jpg" alt="Botanas Smart Market"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="gallery-placeholder" style="display:none">
+          <i class="fas fa-cookie-bite"></i>
+          <span>Agrega tu foto<br>(imagenes/instalacion5.jpg)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTOS DESTACADOS -->
+<section class="featured-section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-eyebrow">Catálogo</span>
+        <h2>Productos Destacados</h2>
+      </div>
+      <a href="catalogo.html" class="btn btn-outline">Ver todos <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="products-grid" id="featuredProducts">
+      <div style="grid-column:1/-1;text-align:center;padding:38px;color:var(--gris-texto);">
+        <i class="fas fa-spinner fa-spin" style="font-size:1.8rem;color:var(--naranja);"></i>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESEÑAS -->
+<section class="testimonials-section">
+  <div class="container">
+    <div class="section-header centered">
+      <span class="section-eyebrow">Opiniones Reales</span>
+      <h2>Lo que dicen nuestros clientes</h2>
+    </div>
+    <div id="reviewsContainer" class="testimonials-grid">
+      <div style="grid-column:1/-1;text-align:center;padding:38px;color:var(--gris-texto);">
+        <i class="fas fa-spinner fa-spin" style="font-size:1.8rem;color:var(--naranja);"></i>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:28px;">
+      <a href="mi-cuenta.html#reseña" class="btn btn-outline">
+        <i class="fas fa-star"></i> Deja tu reseña
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- STRIP CTA -->
+<div class="warm-strip">
+  <div class="container">
+    <h2>¿Listo para hacer tu pedido?</h2>
+    <p>Escríbenos por WhatsApp o visítanos en tienda. Atendemos con gusto todos los días de la semana.</p>
+    <a href="https://wa.me/5215636217324?text=Hola,%20quiero%20hacer%20un%20pedido" target="_blank" class="btn" style="background:var(--negro);color:white;border:2px solid rgba(255,255,255,0.2);">
+      <i class="fab fa-whatsapp"></i> Escribir por WhatsApp
+    </a>
+  </div>
+</div>
+
+<footer class="main-footer"><div class="container">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo"><span class="logo-smart">Smart</span><span class="logo-market">Market</span></div>
+      <p>Tu tienda de abarrotes y cremería de confianza en la comunidad.</p>
+      <div class="footer-social">
+        <a href="https://facebook.com/TU_PAGINA" target="_blank"><i class="fab fa-facebook-f"></i></a>
+        <a href="https://www.instagram.com/market8766/?utm_source=ig_web_button_share_sheet" target="_blank"><i class="fab fa-instagram"></i></a>
+        <a href="https://wa.me/5215636217324" target="_blank"><i class="fab fa-whatsapp"></i></a>
+      </div>
+    </div>
+    <div class="footer-col"><h4>Navegación</h4><ul>
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="catalogo.html">Catálogo</a></li>
+      <li><a href="contacto.html">Contacto</a></li>
+    </ul></div>
+    <div class="footer-col"><h4>Horarios</h4>
+      <ul class="schedule-list">
+        <li><span>Lunes - Domingo</span><strong>9:00 AM - 10:00 PM</strong></li>
+      </ul>
+    </div>
+    <div class="footer-col"><h4>Contacto</h4><ul>
+      <li><i class="fas fa-phone"></i> 56 3621 7324</li>
+      <li><i class="fas fa-envelope"></i> 666smartmarket666@gmail.com</li>
+    </ul></div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 Smart Market. Todos los derechos reservados.</p>
+    <p>Gerente: <strong>Omar Hernandez Dorado</strong></p>
+  </div>
+</div></footer>
+
+<a href="https://wa.me/5215636217324" class="whatsapp-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
+
+<script src="script.js"></script>
+<script>
+var featuredList = [
+  {name:'Leche Alpura Clasica 1L',       price:35, category:'cremeria',  image:'productos/leche-alpura.png'},
+  {name:'Yoplait Natural 442g',     price:25, category:'cremeria',  image:'productos/yogurt-danone.png'},
+  {name:'Queso Panela Los Volcanes 1/4',     price:44, category:'cremeria',  image:'productos/queso-panelavillita.png'},
+  {name:'Sal de Grano Elefante 1kg',     price:13.50, category:'abarrotes', image:'productos/saldegrano.png'},
+  {name:'Café Nescafé 14g',     price:17, category:'abarrotes', image:'productos/cafe-nescafe.png'},
+  {name:'Coca Cola 600ml',       price:22, category:'bebidas',   image:'productos/coca-cola600ml.png'},
+  {name:'Sabritas Originales 45g',         price:20, category:'botanas',   image:'productos/sabritasoriginales160.png'},
+  {name:'Pan Bimbo Blanco 620g',      price:49, category:'abarrotes', image:'productos/pan-bimboblanco.png'}
+];
+var catLabels = {cremeria:'Cremería',abarrotes:'Abarrotes',bebidas:'Bebidas',botanas:'Botanas'};
+var _userLoggedIn = false;
+
+document.addEventListener('authReady', function(){
+  _userLoggedIn = !!getUserProfile();
+  renderFeatured();
+  loadReviews();
+});
+
+function renderFeatured(){
+  var cont = document.getElementById('featuredProducts');
+  if(!cont) return;
+  var h = '';
+  for(var i=0;i<featuredList.length;i++){
+    var p = featuredList[i];
+    var n = p.name.replace(/'/g,"\\'");
+    var im = p.image.replace(/'/g,"\\'");
+    var btnLabel = _userLoggedIn
+      ? '<i class="fas fa-plus"></i> Agregar'
+      : '<i class="fas fa-lock"></i> Iniciar sesión';
+    h += '<div class="product-card">'
+       + '<div class="product-img-wrap">'
+       + '<img src="'+p.image+'" alt="'+p.name+'" onerror="this.parentElement.classList.add(\'no-img\');this.remove()">'
+       + '<span class="prod-cat">'+(catLabels[p.category]||p.category)+'</span>'
+       + '</div>'
+       + '<div class="product-info">'
+       + '<h3>'+p.name+'</h3>'
+       + '<div class="product-price">$'+p.price.toFixed(2)+'</div>'
+       + '<button class="btn-add" onclick="handleAdd(\''+n+'\','+p.price+',\''+im+'\')">'+btnLabel+'</button>'
+       + '</div></div>';
+  }
+  cont.innerHTML = h;
+}
+
+function handleAdd(name, price, image){
+  if(!_userLoggedIn){
+    if(confirm('Necesitas iniciar sesión para agregar productos.\n\n¿Ir a Iniciar Sesión?')){
+      window.location.href='mi-cuenta.html';
+    }
+    return;
+  }
+  addToCart(name, price, image);
+}
+
+function loadReviews(){
+  var cont = document.getElementById('reviewsContainer');
+  if(!cont) return;
+  if(typeof firebase !== 'undefined' && firebase.firestore){
+    firebase.firestore()
+      .collection('reviews')
+      .where('aprobada','==',true)
+      .orderBy('fecha','desc')
+      .onSnapshot(function(snap){
+        var reviews = [];
+        snap.forEach(function(doc){ reviews.push(Object.assign({id:doc.id}, doc.data())); });
+        renderReviews(reviews);
+      }, function(){
+        firebase.firestore()
+          .collection('reviews')
+          .where('aprobada','==',true)
+          .get().then(function(snap){
+            var reviews = [];
+            snap.forEach(function(doc){ reviews.push(Object.assign({id:doc.id}, doc.data())); });
+            renderReviews(reviews);
+          }).catch(function(){ renderReviews([]); });
+      });
+  } else {
+    renderReviews([]);
+  }
+}
+
+function renderReviews(reviews){
+  var cont = document.getElementById('reviewsContainer');
+  if(!cont) return;
+  if(!reviews || !reviews.length){
+    cont.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:52px 20px;color:var(--gris-texto);">'
+      + '<i class="fas fa-comment-slash" style="font-size:2.6rem;color:var(--naranja);opacity:0.25;display:block;margin-bottom:13px;"></i>'
+      + '<p>Aún no hay reseñas aprobadas. Sé el primero en dejar una.</p></div>';
+    return;
+  }
+  var h = '';
+  reviews.forEach(function(r){
+    var inicial = (r.nombre||'U')[0].toUpperCase();
+    h += '<div class="testimonial-card">'
+       + '<div class="stars">'+renderStars(r.rating)+'</div>'
+       + (r.titulo ? '<strong style="display:block;margin-bottom:7px;color:var(--negro);font-size:0.92rem;">"'+r.titulo+'"</strong>' : '')
+       + '<p>"'+r.comentario+'"</p>'
+       + '<div class="t-author">'
+       + '<div class="t-avatar">'+inicial+'</div>'
+       + '<div><strong>'+r.nombre+'</strong><span>'+r.fechaStr+'</span></div>'
+       + '</div></div>';
+  });
+  cont.innerHTML = h;
+}
+</script>
+</body>
+</html>

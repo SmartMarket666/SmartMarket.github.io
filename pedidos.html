@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrito - Smart Market</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles2.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<div class="top-bar"><div class="container"><div class="top-bar-content">
+    <div class="contact-info">
+        <span><i class="fas fa-phone"></i> 56 3621 7324</span>
+        <span><i class="fas fa-envelope"></i> 666smartmarket666@gmail.com</span>
+    </div>
+    <div class="social-links">
+        <a href="https://facebook.com/TU_PAGINA" target="_blank"><i class="fab fa-facebook"></i></a>
+        <a href="https://www.instagram.com/market8766/?utm_source=ig_web_button_share_sheet" target="_blank"><i class="fab fa-instagram"></i></a>
+        <a href="https://wa.me/5215636217324" target="_blank"><i class="fab fa-whatsapp"></i></a>
+    </div>
+</div></div></div>
+
+<header class="main-header" id="mainHeader">
+    <div class="header-inner container">
+        <div class="logo-block">
+            <img src="imagenes/Logo.png" alt="Smart Market" class="logo-img" onerror="this.style.display='none'">
+            <div class="logo-text">
+                <div class="logo-name"><span class="logo-smart">Smart</span><span class="logo-market">Market</span></div>
+                <p class="logo-sub">Abarrotes &amp; Cremeria</p>
+            </div>
+        </div>
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Buscar productos...">
+            <button class="search-btn"><i class="fas fa-search"></i></button>
+        </div>
+        <div class="header-actions">
+            <a href="mi-cuenta.html" class="header-btn" id="accountBtn">
+                <i class="fas fa-user-circle"></i><span id="headerUserLabel">Mi Cuenta</span>
+            </a>
+            <a href="pedidos.html" class="header-btn cart-btn">
+                <i class="fas fa-shopping-bag"></i><span>Carrito</span><span class="cart-count">0</span>
+            </a>
+        </div>
+        <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+    <nav class="main-nav" id="mainNav"><div class="container"><ul>
+        <li><a href="index.html"><i class="fas fa-home"></i> Inicio</a></li>
+        <li><a href="quienes-somos.html"><i class="fas fa-store"></i> Nosotros</a></li>
+        <li><a href="catalogo.html"><i class="fas fa-th-large"></i> Catalogo</a></li>
+        <li><a href="pedidos.html" class="active"><i class="fas fa-shopping-bag"></i> Pedido</a></li>
+        <li><a href="contacto.html"><i class="fas fa-map-marker-alt"></i> Contacto</a></li>
+    </ul></div></nav>
+</header>
+
+<div class="page-header">
+    <h1><i class="fas fa-shopping-bag"></i> Carrito de Compras</h1>
+    <p>Revisa tu pedido antes de confirmar</p>
+</div>
+
+<!-- AVISO: no logueado -->
+<div id="loginRequired" style="display:none; text-align:center; padding:80px 20px; background:var(--gris-claro);">
+    <i class="fas fa-lock" style="font-size:4rem; color:var(--rojo); opacity:0.4; display:block; margin-bottom:20px;"></i>
+    <h2 style="font-family:'Playfair Display',serif; margin-bottom:10px;">Inicia sesion para ver tu carrito</h2>
+    <p style="color:var(--gris-texto); margin-bottom:28px;">Necesitas una cuenta para realizar pedidos en Smart Market</p>
+    <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap;">
+        <a href="mi-cuenta.html" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Iniciar Sesion</a>
+        <a href="mi-cuenta.html#registro" class="btn btn-outline"><i class="fas fa-user-plus"></i> Crear Cuenta</a>
+    </div>
+</div>
+
+<!-- CARRITO: logueado -->
+<div id="cartPage" class="cart-page" style="display:none;">
+    <div class="container">
+        <div id="cartContent" style="min-height:300px; padding:40px 0;"></div>
+    </div>
+</div>
+
+<footer class="main-footer"><div class="container">
+    <div class="footer-grid">
+        <div class="footer-brand">
+            <div class="footer-logo"><span class="logo-smart">Smart</span><span class="logo-market">Market</span></div>
+            <p>Tu tienda de abarrotes y cremeria de confianza.</p>
+            <div class="footer-social">
+                <a href="https://facebook.com/TU_PAGINA" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/market8766/?utm_source=ig_web_button_share_sheet" target="_blank"><i class="fab fa-instagram"></i></a>
+                <a href="https://wa.me/5215636217324" target="_blank"><i class="fab fa-whatsapp"></i></a>
+            </div>
+        </div>
+        <div class="footer-col"><h4>Navegacion</h4><ul>
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="catalogo.html">Catalogo</a></li>
+            <li><a href="contacto.html">Contacto</a></li>
+        </ul></div>
+        <div class="footer-col"><h4>Horarios</h4><ul class="schedule-list">
+            <li><span>Lunes - Domingo</span><strong>9:00 AM - 10:00 PM</strong></li>
+        </ul></div>
+        <div class="footer-col"><h4>Contacto</h4><ul>
+            <li><i class="fas fa-phone"></i> 56 3621 7324</li>
+            <li><i class="fas fa-envelope"></i> 666smartmarket666@gmail.com</li>
+        </ul></div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 Smart Market. Todos los derechos reservados.</p>
+        <p>Gerente: <strong>Omar Hernandez Dorado</strong></p>
+    </div>
+</div></footer>
+
+<a href="https://wa.me/5215636217324?text=Hola,%20quiero%20hacer%20un%20pedido" class="whatsapp-float" target="_blank">
+    <i class="fab fa-whatsapp"></i>
+</a>
+
+<script src="script.js"></script>
+<script>
+var dm = 'pickup';
+var dc = 0;
+
+// Esperar a que Firebase confirme si hay sesion
+document.addEventListener('authReady', function() {
+    var profile = getUserProfile();
+    if (!profile) {
+        document.getElementById('loginRequired').style.display = 'block';
+    } else {
+        document.getElementById('cartPage').style.display = 'block';
+        renderCart();
+    }
+});
+
+function renderCart() {
+    var items = JSON.parse(localStorage.getItem('sm_cart')) || [];
+    var el    = document.getElementById('cartContent');
+    if (!el) return;
+
+    if (!items.length) {
+        el.innerHTML = '<div class="empty-cart"><i class="fas fa-shopping-bag"></i><h3>Tu carrito esta vacio</h3><p>Agrega productos desde nuestro catalogo</p><a href="catalogo.html" class="btn btn-primary" style="display:inline-block;margin-top:20px;"><i class="fas fa-store"></i> Ir al Catalogo</a></div>';
+        return;
+    }
+
+    var sub  = items.reduce(function(s,i){return s+i.price*i.quantity;},0);
+    var tot  = sub + dc;
+    var rows = '';
+    for (var i=0;i<items.length;i++){
+        var it=items[i];
+        rows += '<div class="cart-item">'
+            +'<div style="width:90px;height:90px;border-radius:var(--radius);overflow:hidden;background:var(--gris-claro);flex-shrink:0;display:flex;align-items:center;justify-content:center;">'
+            +(it.image?'<img src="'+it.image+'" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display=\'none\'">':'<i class="fas fa-shopping-cart" style="font-size:2rem;color:var(--gris-texto);"></i>')
+            +'</div>'
+            +'<div class="item-info"><h3>'+it.name+'</h3><div class="item-price">$'+it.price.toFixed(2)+' c/u</div>'
+            +'<div style="display:flex;align-items:center;gap:8px;margin-top:8px;">'
+            +'<button onclick="chgQty('+it.id+','+(it.quantity-1)+')" style="width:32px;height:32px;border-radius:50%;background:var(--gris-claro);border:none;font-size:1.1rem;cursor:pointer;">-</button>'
+            +'<span style="font-weight:700;padding:0 8px;">'+it.quantity+'</span>'
+            +'<button onclick="chgQty('+it.id+','+(it.quantity+1)+')" style="width:32px;height:32px;border-radius:50%;background:var(--gris-claro);border:none;font-size:1.1rem;cursor:pointer;">+</button>'
+            +'</div></div>'
+            +'<div style="text-align:right;flex-shrink:0;">'
+            +'<div class="item-total">$'+(it.price*it.quantity).toFixed(2)+'</div>'
+            +'<button onclick="rmItem('+it.id+')" style="margin-top:8px;background:none;border:none;color:var(--gris-texto);font-size:0.82rem;cursor:pointer;"><i class="fas fa-trash"></i> Eliminar</button>'
+            +'</div></div>';
+    }
+
+    var pickSel = dm==='pickup';
+    var envHtml = '<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">'
+        +'<div onclick="selEnvio(\'pickup\')" style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--radius);border:2px solid '+(pickSel?'var(--rojo)':'#e5e7eb')+';background:'+(pickSel?'#fdf0ee':'white')+';cursor:pointer;">'
+        +'<i class="fas fa-store" style="color:var(--rojo);font-size:1.2rem;"></i>'
+        +'<div><strong>Recoger en tienda</strong><br><small style="color:var(--gris-texto);">Gratis - Listo en 30 min</small></div>'
+        +(pickSel?'<i class="fas fa-check-circle" style="margin-left:auto;color:var(--rojo);"></i>':'')
+        +'</div>'
+        +'<div onclick="selEnvio(\'delivery\')" style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--radius);border:2px solid '+(!pickSel?'var(--rojo)':'#e5e7eb')+';background:'+(!pickSel?'#fdf0ee':'white')+';cursor:pointer;">'
+        +'<i class="fas fa-truck" style="color:var(--rojo);font-size:1.2rem;"></i>'
+        +'<div><strong>Entrega a domicilio</strong><br><small style="color:var(--gris-texto);">'+(sub>=300?'Gratis':'$50')+' - Mismo dia</small></div>'
+        +(!pickSel?'<i class="fas fa-check-circle" style="margin-left:auto;color:var(--rojo);"></i>':'')
+        +'</div></div>';
+
+    var nota = (sub<300&&dm==='delivery')
+        ?'<div style="background:#fef9ec;border-left:3px solid var(--dorado);padding:10px 14px;border-radius:8px;font-size:0.82rem;color:#92400e;margin:12px 0;"><i class="fas fa-info-circle"></i> Agrega $'+(300-sub).toFixed(2)+' mas para envio gratis</div>'
+        :'';
+
+    el.innerHTML = '<div class="cart-grid">'
+        +'<div class="cart-items">'
+        +'<h2 style="font-family:Playfair Display,serif;font-size:1.4rem;margin-bottom:20px;"><i class="fas fa-shopping-bag" style="color:var(--rojo);margin-right:8px;"></i>Productos ('+items.length+')</h2>'
+        +rows
+        +'<button onclick="vaciar()" style="margin-top:16px;padding:10px 20px;background:none;border:1px solid #ddd;border-radius:50px;font-size:0.85rem;cursor:pointer;color:var(--gris-texto);"><i class="fas fa-trash"></i> Vaciar Carrito</button>'
+        +'</div>'
+        +'<div class="cart-summary">'
+        +'<h2 style="font-family:Playfair Display,serif;font-size:1.4rem;margin-bottom:20px;"><i class="fas fa-calculator" style="color:var(--rojo);margin-right:8px;"></i>Resumen</h2>'
+        +'<p style="font-weight:600;margin-bottom:10px;">Metodo de entrega</p>'
+        +envHtml
+        +'<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:0.92rem;"><span>Subtotal</span><span>$'+sub.toFixed(2)+'</span></div>'
+        +'<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:0.92rem;"><span>Envio</span><span>'+(dc===0?'<span style="color:var(--verde);">Gratis</span>':'$'+dc.toFixed(2))+'</span></div>'
+        +'<div style="display:flex;justify-content:space-between;padding:14px 0 0;font-weight:700;font-size:1.1rem;"><span>Total</span><span>$'+tot.toFixed(2)+'</span></div>'
+        +nota
+        +'<button onclick="confirmar()" style="width:100%;padding:14px;background:#a04050 !important;color:white !important;border:none;border-radius:50px;font-size:0.95rem;font-weight:700;cursor:pointer;margin-top:16px;"><i class="fas fa-check-circle"></i> Confirmar por WhatsApp</button>'
+        +'</div></div>';
+}
+
+function saveCart(c){localStorage.setItem('sm_cart',JSON.stringify(c));var b=document.querySelector('.cart-count');if(b)b.textContent=c.reduce(function(s,i){return s+i.quantity;},0);}
+function chgQty(id,q){var c=JSON.parse(localStorage.getItem('sm_cart'))||[];if(q<=0){c=c.filter(function(i){return i.id!==id;});}else{var it=c.find(function(i){return i.id===id;});if(it)it.quantity=q;}saveCart(c);renderCart();}
+function rmItem(id){var c=(JSON.parse(localStorage.getItem('sm_cart'))||[]).filter(function(i){return i.id!==id;});saveCart(c);renderCart();}
+function vaciar(){if(!confirm('Vaciar el carrito?'))return;saveCart([]);renderCart();}
+function selEnvio(m){dm=m;var s=(JSON.parse(localStorage.getItem('sm_cart'))||[]).reduce(function(a,i){return a+i.price*i.quantity;},0);dc=(m==='delivery'&&s<300)?50:0;renderCart();}
+function confirmar(){
+    var c=JSON.parse(localStorage.getItem('sm_cart'))||[];
+    if(!c.length){alert('Tu carrito esta vacio');return;}
+    var s=c.reduce(function(a,i){return a+i.price*i.quantity;},0);
+    var t=s+dc;
+    var l=c.map(function(i){return i.name+' x'+i.quantity;}).join('%0A');
+    var m=dm==='pickup'?'Recoger%20en%20tienda':'Entrega%20a%20domicilio';
+    window.open('https://wa.me/5215636217324?text=Hola,%20quiero%20hacer%20un%20pedido:%0A%0A'+l+'%0A%0ATotal:%20%24'+t.toFixed(2)+'%0AMetodo:%20'+m,'_blank');
+}
+window.renderCart=renderCart;
+</script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catalogo - Smart Market</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles2.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<div class="top-bar"><div class="container"><div class="top-bar-content">
+  <div class="contact-info">
+    <span><i class="fas fa-phone"></i> 56 3621 7324</span>
+    <span><i class="fas fa-envelope"></i> 666smartmarket666@gmail.com</span>
+  </div>
+  <div class="social-links">
+    <a href="https://facebook.com/TU_PAGINA" target="_blank"><i class="fab fa-facebook"></i></a>
+    <a href="https://www.instagram.com/market8766/?utm_source=ig_web_button_share_sheet" target="_blank"><i class="fab fa-instagram"></i></a>
+    <a href="https://wa.me/5215636217324" target="_blank"><i class="fab fa-whatsapp"></i></a>
+  </div>
+</div></div></div>
+
+<header class="main-header" id="mainHeader">
+  <div class="header-inner container">
+    <div class="logo-block">
+      <img src="imagenes/Logo.png" alt="Smart Market" class="logo-img" onerror="this.style.display='none'">
+      <div class="logo-text">
+        <div class="logo-name"><span class="logo-smart">Smart</span><span class="logo-market">Market</span></div>
+        <p class="logo-sub">Abarrotes &amp; Cremeria</p>
+      </div>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Buscar productos...">
+      <button class="search-btn"><i class="fas fa-search"></i></button>
+    </div>
+    <div class="header-actions">
+      <a href="mi-cuenta.html" class="header-btn" id="accountBtn">
+        <i class="fas fa-user-circle"></i><span id="headerUserLabel">Mi Cuenta</span>
+      </a>
+      <a href="pedidos.html" class="header-btn cart-btn">
+        <i class="fas fa-shopping-bag"></i><span>Carrito</span><span class="cart-count">0</span>
+      </a>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+  <nav class="main-nav" id="mainNav"><div class="container"><ul>
+    <li><a href="index.html"><i class="fas fa-home"></i> Inicio</a></li>
+    <li><a href="quienes-somos.html"><i class="fas fa-store"></i> Nosotros</a></li>
+    <li><a href="catalogo.html" class="active"><i class="fas fa-th-large"></i> Catalogo</a></li>
+    <li><a href="pedidos.html"><i class="fas fa-shopping-bag"></i> Pedido</a></li>
+    <li><a href="contacto.html"><i class="fas fa-map-marker-alt"></i> Contacto</a></li>
+  </ul></div></nav>
+</header>
+
+<div class="page-header">
+  <h1><i class="fas fa-store"></i> Catalogo de Productos</h1>
+  <p>Encuentra todo lo que necesitas para tu hogar</p>
+</div>
+
+<div class="catalog-page"><div class="container">
+  <div class="catalog-container">
+    <aside class="filters-sidebar">
+      <h2><i class="fas fa-filter" style="color:var(--rojo);margin-right:7px;font-size:0.9rem;"></i> Filtros</h2>
+      <div class="filter-section">
+        <h3>Categorias</h3>
+        <div class="filter-option"><input type="checkbox" id="cat-cremeria"><label for="cat-cremeria">Cremeria</label></div>
+        <div class="filter-option"><input type="checkbox" id="cat-abarrotes"><label for="cat-abarrotes">Abarrotes</label></div>
+        <div class="filter-option"><input type="checkbox" id="cat-bebidas"><label for="cat-bebidas">Bebidas</label></div>
+        <div class="filter-option"><input type="checkbox" id="cat-botanas"><label for="cat-botanas">Botanas</label></div>
+      </div>
+      <div class="filter-section">
+        <h3>Precio</h3>
+        <div class="filter-option"><input type="checkbox" id="price-low"><label for="price-low">Menos de $30</label></div>
+        <div class="filter-option"><input type="checkbox" id="price-mid"><label for="price-mid">$30 a $60</label></div>
+        <div class="filter-option"><input type="checkbox" id="price-high"><label for="price-high">Mas de $60</label></div>
+      </div>
+      <button class="clear-filters" onclick="clearFilters()"><i class="fas fa-redo"></i> Limpiar filtros</button>
+    </aside>
+    <div>
+      <div class="catalog-header">
+        <div class="results-info">Mostrando <strong id="resultsCount">0</strong> productos</div>
+        <div class="sort-options">
+          <label>Ordenar:</label>
+          <select id="sortBy" onchange="renderProducts()">
+            <option value="name-asc">Nombre A-Z</option>
+            <option value="name-desc">Nombre Z-A</option>
+            <option value="price-asc">Menor precio</option>
+            <option value="price-desc">Mayor precio</option>
+          </select>
+        </div>
+      </div>
+      <div id="productsContainer" class="products-catalog-grid"></div>
+    </div>
+  </div>
+</div></div>
+
+<footer class="main-footer"><div class="container">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo"><span class="logo-smart">Smart</span><span class="logo-market">Market</span></div>
+      <p>Tu tienda de abarrotes y cremeria de confianza.</p>
+      <div class="footer-social">
+        <a href="https://facebook.com/TU_PAGINA" target="_blank"><i class="fab fa-facebook-f"></i></a>
+        <a href="https://instagram.com/market8766/?utm_source=ig_web_button_share_sheet" target="_blank"><i class="fab fa-instagram"></i></a>
+        <a href="https://wa.me/5215636217324" target="_blank"><i class="fab fa-whatsapp"></i></a>
+      </div>
+    </div>
+    <div class="footer-col"><h4>Navegacion</h4><ul>
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="catalogo.html">Catalogo</a></li>
+      <li><a href="contacto.html">Contacto</a></li>
+    </ul></div>
+    <div class="footer-col"><h4>Horarios</h4>
+      <ul class="schedule-list">
+        <li><span>Lunes - Domingo</span><strong>9:00 AM - 10:00 PM</strong></li>
+      </ul>
+    </div>
+    <div class="footer-col"><h4>Contacto</h4><ul>
+      <li><i class="fas fa-phone"></i> 56 3621 7324</li>
+      <li><i class="fas fa-envelope"></i> 666smartmarket666@gmail.com</li>
+    </ul></div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 Smart Market. Todos los derechos reservados.</p>
+    <p>Gerente: <strong>Omar Hernandez Dorado</strong></p>
+  </div>
+</div></footer>
+
+<a href="https://wa.me/5215636217324" class="whatsapp-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
+
+<script src="script.js"></script>
+<script>
+var allProducts = [
+  {id:1, name:'Leche Alpura 1L',       price:35, category:'cremeria',  image:'productos/leche-alpura.png'},
+  {id:2, name:'Leche Lala Entera 1L',          price:35, category:'cremeria',  image:'productos/leche-lala.png'},
+  {id:3, name:'Yoplait Natural 442g',      price:25, category:'cremeria',  image:'productos/yogurt-danone.png'},
+  {id:4, name:'Queso Panela Los Volcanes 1/4',      price:44, category:'cremeria',  image:'productos/queso-panelavillita.png'},
+  {id:5, name:'Queso Oaxaca 1/4',      price:44.5, category:'cremeria',  image:'productos/queso-oaxaca.png'},
+  {id:6, name:'Crema Lala 1/4',       price:26, category:'cremeria',  image:'productos/crema-lala.png'},
+  {id:7, name:'Mantequilla Iberia 90g', price:13, category:'cremeria',  image:'productos/mantequilla-iberia.png'},
+  {id:8, name:'Sal de Grano Elefante 1kg',      price:13.50, category:'abarrotes', image:'productos/saldegrano.png'},
+  {id:9, name:'Frijoles Negros Refritos La Sierra ',       price:21, category:'abarrotes', image:'productos/frijol-negrolasierra.png'},
+  {id:10,name:'Spaghetti La Moderna 200g',     price:10, category:'abarrotes', image:'productos/espageti.png'},
+  {id:11,name:'Atun Dolores 295g',         price:44, category:'abarrotes', image:'productos/atun-dolores.png'},
+  {id:12,name:'Aceite Nutrioli 800ml',     price:50, category:'abarrotes', image:'productos/aceite-nutrioli.png'},
+  {id:13,name:'Azucar 1kg',             price:24, category:'abarrotes', image:'productos/azucar-estandar.png'},
+  {id:14,name:'Cafe Nescafe 14g',      price:17, category:'abarrotes', image:'productos/cafe-nescafe.png'},
+  {id:15,name:'Pan Bimbo Blanco 620g',       price:49, category:'abarrotes', image:'productos/pan-bimboblanco.png'},
+  {id:16,name:'Galletas Oreo 114g',     price:21, category:'abarrotes', image:'productos/galletas-oreo.png'},
+  {id:17,name:'Coca Cola 600ml',        price:22, category:'bebidas',   image:'productos/coca-cola600ml.png'},
+  {id:18,name:'Pepsi 600ml',            price:16, category:'bebidas',   image:'productos/pepsichica.png'},
+  {id:19,name:'Agua Ciel 1L',           price:14, category:'bebidas',   image:'productos/agua-ciel1L.png'},
+  {id:20,name:'Jumex Latabotella Durazno 413ml',          price:18, category:'bebidas',   image:'productos/jumexbotelladurazno.png'},
+  {id:21,name:'Gatorade de Moras 600ml',         price:24, category:'bebidas',   image:'productos/gatorademoraschico.png'},
+  {id:22,name:'Sabritas Originales 45g',          price:20, category:'botanas',   image:'productos/sabritasoriginales160.png'},
+  {id:23,name:'Doritos Nachos 58g',           price:20, category:'botanas',   image:'productos/doritosnacho76g.png'},
+  {id:24,name:'Takis Fuego 90g',             price:25, category:'botanas',   image:'productos/takisfuego200g.png'},
+  {id:25,name:'Queso Panela Fud 1/4',       price:42, category:'cremeria',  image:'productos/queso-panelafud.png'}
+
+];
+var catLabels={cremeria:'Cremeria',abarrotes:'Abarrotes',bebidas:'Bebidas',botanas:'Botanas',};
+var _userLoggedIn = false;
+
+document.addEventListener('authReady', function(){
+  _userLoggedIn = !!getUserProfile();
+  renderProducts();
+});
+
+function handleAdd(name, price, image){
+  if(!_userLoggedIn){
+    if(confirm('Necesitas iniciar sesion para agregar productos.\n\nIr a Iniciar Sesion?')){
+      window.location.href='mi-cuenta.html';
+    }
+    return;
+  }
+  addToCart(name, price, image);
+}
+
+function getFiltered(){
+  var list=allProducts.slice();
+  var cats=[];
+  var ci=document.querySelectorAll('[id^="cat-"]');
+  for(var i=0;i<ci.length;i++) if(ci[i].checked) cats.push(ci[i].id.replace('cat-',''));
+  if(cats.length) list=list.filter(function(p){return cats.indexOf(p.category)>=0;});
+  var prices=[];
+  var pi=document.querySelectorAll('[id^="price-"]');
+  for(var j=0;j<pi.length;j++) if(pi[j].checked) prices.push(pi[j].id.replace('price-',''));
+  if(prices.length) list=list.filter(function(p){
+    if(prices.indexOf('low')>=0&&p.price<30) return true;
+    if(prices.indexOf('mid')>=0&&p.price>=30&&p.price<=60) return true;
+    if(prices.indexOf('high')>=0&&p.price>60) return true;
+    return false;
+  });
+  var q=getUrlParameter('search');
+  if(q){var ql=q.toLowerCase();list=list.filter(function(p){return p.name.toLowerCase().indexOf(ql)>=0;});}
+  var cp=getUrlParameter('cat');
+  if(cp){var cb=document.getElementById('cat-'+cp);if(cb)cb.checked=true;list=list.filter(function(p){return p.category===cp;});}
+  var s=document.getElementById('sortBy').value;
+  if(s==='name-asc')  list.sort(function(a,b){return a.name.localeCompare(b.name);});
+  if(s==='name-desc') list.sort(function(a,b){return b.name.localeCompare(a.name);});
+  if(s==='price-asc') list.sort(function(a,b){return a.price-b.price;});
+  if(s==='price-desc')list.sort(function(a,b){return b.price-a.price;});
+  return list;
+}
+
+function renderProducts(){
+  var list=getFiltered();
+  var cont=document.getElementById('productsContainer');
+  var cnt=document.getElementById('resultsCount');
+  if(!cont) return;
+  if(cnt) cnt.textContent=list.length;
+  if(!list.length){
+    cont.innerHTML='<div class="no-results"><i class="fas fa-search"></i><h3>No se encontraron productos</h3><p>Prueba con otros filtros</p></div>';
+    return;
+  }
+  var h='';
+  for(var i=0;i<list.length;i++){
+    var p=list[i];
+    var n=p.name.replace(/'/g,"\\'");
+    var im=p.image.replace(/'/g,"\\'");
+    var btnLabel = _userLoggedIn ? '<i class="fas fa-plus"></i> Agregar' : '<i class="fas fa-lock"></i> Iniciar sesion';
+    h+='<div class="product-card">'
+      +'<div class="product-img-wrap">'
+      +'<img src="'+p.image+'" alt="'+p.name+'" onerror="this.parentElement.classList.add(\'no-img\');this.remove()">'
+      +'<span class="prod-cat">'+(catLabels[p.category]||p.category)+'</span>'
+      +'</div>'
+      +'<div class="product-info">'
+      +'<h3>'+p.name+'</h3>'
+      +'<div class="product-price">$'+p.price.toFixed(2)+'</div>'
+      +'<button class="btn-add" onclick="handleAdd(\''+n+'\','+p.price+',\''+im+'\')">'+btnLabel+'</button>'
+      +'</div></div>';
+  }
+  cont.innerHTML=h;
+}
+
+function clearFilters(){
+  var all=document.querySelectorAll('[id^="cat-"],[id^="price-"]');
+  for(var i=0;i<all.length;i++) all[i].checked=false;
+  document.getElementById('sortBy').value='name-asc';
+  renderProducts();
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  var cbs=document.querySelectorAll('[id^="cat-"],[id^="price-"]');
+  for(var i=0;i<cbs.length;i++) cbs[i].addEventListener('change',renderProducts);
+  renderProducts();
+});
+</script>
+</body>
+</html>

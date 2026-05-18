@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Cuenta - Smart Market</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles2.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="container">
+        <div class="top-bar-content">
+            <div class="contact-info">
+                <span><i class="fas fa-phone"></i> (55) 1234-5678</span>
+                <span><i class="fas fa-envelope"></i> 666smartmarket666@gmail.com</span>
+            </div>
+            <div class="social-links">
+                <a href="https://facebook.com/TU_PAGINA" target="_blank"><i class="fab fa-facebook"></i></a>
+                <a href="https://www.instagram.com/market8766/?utm_source=ig_web_button_share_sheet" target="_blank"><i class="fab fa-instagram"></i></a>
+                <a href="https://wa.me/5215512345678" target="_blank"><i class="fab fa-whatsapp"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<header class="main-header" id="mainHeader">
+    <div class="header-inner container">
+        <div class="logo-block">
+            <img src="imagenes/Logo.png" alt="Smart Market" class="logo-img" onerror="this.style.display='none'">
+            <div class="logo-text">
+                <div class="logo-name"><span class="logo-smart">Smart</span><span class="logo-market">Market</span></div>
+                <p class="logo-sub">Abarrotes &amp; Cremeria</p>
+            </div>
+        </div>
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Buscar productos...">
+            <button class="search-btn"><i class="fas fa-search"></i></button>
+        </div>
+        <div class="header-actions">
+            <a href="mi-cuenta.html" class="header-btn" id="accountBtn">
+                <i class="fas fa-user-circle"></i>
+                <span id="headerUserLabel">Mi Cuenta</span>
+            </a>
+            <a href="pedidos.html" class="header-btn cart-btn">
+                <i class="fas fa-shopping-bag"></i>
+                <span>Carrito</span>
+                <span class="cart-count">0</span>
+            </a>
+        </div>
+        <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+    <nav class="main-nav" id="mainNav">
+        <div class="container">
+            <ul>
+                <li><a href="index.html"><i class="fas fa-home"></i> Inicio</a></li>
+                <li><a href="quienes-somos.html"><i class="fas fa-store"></i> Nosotros</a></li>
+                <li><a href="catalogo.html"><i class="fas fa-th-large"></i> Catalogo</a></li>
+                <li><a href="pedidos.html"><i class="fas fa-shopping-bag"></i> Pedido</a></li>
+                <li><a href="contacto.html"><i class="fas fa-map-marker-alt"></i> Contacto</a></li>
+            </ul>
+        </div>
+    </nav>
+</header>
+
+<div class="page-header">
+    <h1><i class="fas fa-user-circle"></i> Mi Cuenta</h1>
+    <p>Accede o crea tu cuenta en Smart Market</p>
+</div>
+
+<!-- CARGANDO -->
+<div id="loadingView" style="text-align:center;padding:80px 20px;color:var(--gris-texto);">
+    <i class="fas fa-spinner fa-spin" style="font-size:3rem;color:var(--rojo);margin-bottom:16px;display:block;"></i>
+    <p>Cargando...</p>
+</div>
+
+<!-- ===== VISTA: NO LOGUEADO ===== -->
+<div id="authView" style="display:none; padding:60px 20px; background:var(--gris-claro); min-height:60vh;">
+    <div class="auth-box" style="margin:0 auto;">
+        <div class="auth-tabs">
+            <button class="auth-tab-btn active" id="tabLogin" onclick="switchTab('login')">
+                <i class="fas fa-sign-in-alt"></i> Iniciar Sesion
+            </button>
+            <button class="auth-tab-btn" id="tabRegister" onclick="switchTab('register')">
+                <i class="fas fa-user-plus"></i> Crear Cuenta
+            </button>
+        </div>
+
+        <div class="auth-form-wrap">
+            <!-- LOGIN -->
+            <div class="auth-form active" id="loginForm">
+                <h2>Bienvenido de vuelta</h2>
+                <p>Ingresa con tu correo y contrasena</p>
+
+                <div id="loginError" style="display:none;padding:10px;background:#fee;color:var(--rojo);border-radius:8px;margin-bottom:16px;font-size:0.9rem;border:1px solid #fca5a5;"></div>
+
+                <div class="form-group">
+                    <label>Correo electronico</label>
+                    <input type="email" id="loginEmail" placeholder="tucorreo@ejemplo.com">
+                </div>
+                <div class="form-group">
+                    <label>Contrasena</label>
+                    <input type="password" id="loginPass" placeholder="Tu contrasena">
+                </div>
+
+                <button class="auth-submit" id="loginBtn" onclick="doLogin()">
+                    <i class="fas fa-sign-in-alt"></i> Entrar
+                </button>
+
+                <div style="text-align:center;margin-top:14px;">
+                    <a href="#" onclick="showForgotPassword();return false;" style="color:var(--rojo);font-size:0.85rem;">
+                        Olvide mi contrasena
+                    </a>
+                </div>
+
+                <div class="auth-divider">No tienes cuenta?</div>
+                <button style="width:100%;padding:11px;background:var(--negro);color:white;border-radius:50px;font-weight:600;font-size:0.9rem;" onclick="switchTab('register')">
+                    Crear cuenta gratis
+                </button>
+            </div>
+
+            <!-- REGISTRO -->
+            <div class="auth-form" id="registerForm">
+                <h2>Crea tu cuenta</h2>
+                <p>Es gratis y solo toma un minuto</p>
+
+                <div id="registerError" style="display:none;padding:10px;background:#fee;color:var(--rojo);border-radius:8px;margin-bottom:16px;font-size:0.9rem;border:1px solid #fca5a5;"></div>
+                <div id="registerSuccess" style="display:none;padding:10px;background:#d4edda;color:#155724;border-radius:8px;margin-bottom:16px;font-size:0.9rem;"></div>
+
+                <div class="form-group">
+                    <label>Nombre completo</label>
+                    <input type="text" id="regNombre" placeholder="Tu nombre">
+                </div>
+                <div class="form-group">
+                    <label>Correo electronico *</label>
+                    <input type="email" id="regEmail" placeholder="tucorreo@ejemplo.com">
+                </div>
+                <div class="form-group">
+                    <label>Contrasena * (minimo 6 caracteres)</label>
+                    <input type="password" id="regPass" placeholder="Minimo 6 caracteres">
+                </div>
+                <div class="form-group">
+                    <label>Confirmar contrasena *</label>
+                    <input type="password" id="regPass2" placeholder="Repite tu contrasena">
+                </div>
+
+                <button class="auth-submit" id="registerBtn" onclick="doRegister()">
+                    <i class="fas fa-user-plus"></i> Crear Cuenta
+                </button>
+
+                <div class="auth-divider">Ya tienes cuenta?</div>
+                <button style="width:100%;padding:11px;background:var(--negro);color:white;border-radius:50px;font-weight:600;font-size:0.9rem;" onclick="switchTab('login')">
+                    Iniciar sesion
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== VISTA: LOGUEADO ===== -->
+<div id="userView" style="display:none;">
+    <div class="account-page">
+        <div class="container">
+            <div class="account-grid">
+                <aside class="account-sidebar">
+                    <div class="sidebar-user">
+                        <div class="sidebar-avatar" id="sidebarAvatar">?</div>
+                        <strong id="sidebarName">Usuario</strong>
+                        <span id="sidebarEmail">correo</span>
+                    </div>
+                    <ul class="sidebar-menu">
+                        <li><a href="#" class="active" onclick="showSection('dashboard',this);return false;"><i class="fas fa-home"></i> Panel</a></li>
+                        <li><a href="#" onclick="showSection('profile',this);return false;"><i class="fas fa-user-edit"></i> Mi Perfil</a></li>
+                        <li><a href="#" onclick="showSection('resena',this);return false;" id="resenaMenuLink"><i class="fas fa-star"></i> Mi Reseña</a></li>
+                        <li><a href="pedidos.html"><i class="fas fa-shopping-bag"></i> Carrito</a></li>
+                        <li><a href="catalogo.html"><i class="fas fa-store"></i> Ir al Catalogo</a></li>
+                        <li><a href="#" onclick="logout();return false;" style="color:var(--rojo)!important"><i class="fas fa-sign-out-alt"></i> Cerrar Sesion</a></li>
+                    </ul>
+                </aside>
+
+                <div class="account-content">
+                    <!-- DASHBOARD -->
+                    <div class="account-section active" id="dashboardSection">
+                        <h2><i class="fas fa-home"></i> Panel Principal</h2>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <i class="fas fa-shopping-bag"></i>
+                                <div class="stat-number" id="cartItemsCount">0</div>
+                                <div class="stat-label">Productos en carrito</div>
+                            </div>
+                            <div class="stat-card">
+                                <i class="fas fa-calendar-check"></i>
+                                <div class="stat-number" id="memberSince">-</div>
+                                <div class="stat-label">Miembro desde</div>
+                            </div>
+                            <div class="stat-card">
+                                <i class="fas fa-star"></i>
+                                <div class="stat-number" id="reviewStatus">-</div>
+                                <div class="stat-label">Estado de reseña</div>
+                            </div>
+                        </div>
+                        <div class="empty-state" style="text-align:center;padding:40px 20px;color:var(--gris-texto);">
+                            <i class="fas fa-store" style="font-size:3.5rem;color:var(--rojo);opacity:0.3;display:block;margin-bottom:16px;"></i>
+                            <h3 style="font-family:'Playfair Display',serif;color:var(--negro);margin-bottom:8px;">Tu cuenta esta lista</h3>
+                            <p>Explora nuestro catalogo y agrega productos a tu carrito</p>
+                            <a href="catalogo.html" class="btn btn-primary" style="display:inline-block;margin-top:16px;">
+                                <i class="fas fa-th-large"></i> Ver Catalogo
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- PERFIL -->
+                    <div class="account-section" id="profileSection">
+                        <h2><i class="fas fa-user-edit"></i> Mi Perfil</h2>
+                        <div class="form-group">
+                            <label>Nombre completo</label>
+                            <input type="text" id="profileNombre" placeholder="Tu nombre">
+                        </div>
+                        <div class="form-group">
+                            <label>Correo (no se puede cambiar)</label>
+                            <input type="email" id="profileEmail" disabled style="background:var(--gris-claro);color:var(--gris-texto);">
+                        </div>
+                        <div class="form-group">
+                            <label>Telefono</label>
+                            <input type="tel" id="profileTel" placeholder="(55) 1234-5678">
+                        </div>
+                        <div class="form-group">
+                            <label>Direccion de entrega</label>
+                            <input type="text" id="profileDir" placeholder="Calle, numero, colonia">
+                        </div>
+                        <button class="btn btn-primary" onclick="saveProfile()">
+                            <i class="fas fa-save"></i> Guardar Cambios
+                        </button>
+                    </div>
+
+                    <!-- RESENA -->
+                    <div class="account-section" id="resenaSection">
+                        <h2><i class="fas fa-star"></i> Mi Reseña</h2>
+                        <p style="color:var(--gris-texto);font-size:0.92rem;margin-bottom:24px;">
+                            Tu opinion aparecera en la pagina principal una vez que sea aprobada.
+                        </p>
+                        <div id="resenaMsg" style="display:none;padding:12px;border-radius:8px;margin-bottom:20px;font-size:0.9rem;"></div>
+                        <div id="resenaFormWrap">
+                            <div style="text-align:center;padding:30px;color:var(--gris-texto);">
+                                <i class="fas fa-spinner fa-spin"></i> Cargando...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: RECUPERAR CONTRASENA -->
+<div id="forgotModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:white;border-radius:var(--radius);padding:36px;max-width:420px;width:90%;margin:20px;">
+        <h3 style="font-family:'Playfair Display',serif;margin-bottom:8px;">Recuperar Contrasena</h3>
+        <p style="color:var(--gris-texto);font-size:0.9rem;margin-bottom:20px;">Te enviaremos un correo para restablecer tu contrasena.</p>
+        <div id="forgotMsg" style="display:none;padding:10px;border-radius:8px;margin-bottom:16px;font-size:0.9rem;"></div>
+        <div class="form-group">
+            <label>Correo electronico</label>
+            <input type="email" id="forgotEmail" placeholder="tucorreo@ejemplo.com">
+        </div>
+        <div style="display:flex;gap:12px;margin-top:16px;">
+            <button class="btn btn-primary" onclick="doForgotPassword()" style="flex:1;">Enviar Correo</button>
+            <button class="btn btn-outline" onclick="document.getElementById('forgotModal').style.display='none';" style="flex:1;">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<footer class="main-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <div class="footer-logo"><span class="logo-smart">Smart</span><span class="logo-market">Market</span></div>
+                <p>Tu tienda de abarrotes y cremeria de confianza.</p>
+                <div class="footer-social">
+                    <a href="https://facebook.com/TU_PAGINA" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                    <a href="https://www.instagram.com/market8766/?utm_source=ig_web_button_share_sheet" target="_blank"><i class="fab fa-instagram"></i></a>
+                    <a href="https://wa.me/5215512345678" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Navegacion</h4>
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="catalogo.html">Catalogo</a></li>
+                    <li><a href="contacto.html">Contacto</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Horarios</h4>
+                <ul class="schedule-list">
+                    <li><span>Lunes - Domingo</span><strong>9:00 AM - 10:00 PM</strong></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contacto</h4>
+                <ul>
+                    <li><i class="fas fa-phone"></i> (55) 1234-5678</li>
+                    <li><i class="fas fa-envelope"></i> 666smartmarket666@gmail.com</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Smart Market. Todos los derechos reservados.</p>
+            <p>Gerente: <strong>Omar Hernandez Dorado</strong></p>
+        </div>
+    </div>
+</footer>
+
+<a href="https://wa.me/5215512345678" class="whatsapp-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
+
+<script src="script.js"></script>
+<script>
+// ── Reaccionar cuando Firebase termina de cargar sesion ──────
+document.addEventListener('authReady', function() {
+    var profile = getUserProfile();
+    document.getElementById('loadingView').style.display = 'none';
+
+    if (profile) {
+        showUserView(profile);
+    } else {
+        document.getElementById('authView').style.display = 'block';
+        if (window.location.hash === '#registro') switchTab('register');
+    }
+});
+
+function showUserView(profile) {
+    document.getElementById('authView').style.display = 'none';
+    document.getElementById('userView').style.display = 'block';
+
+    document.getElementById('sidebarName').textContent  = profile.nombre || profile.email || 'Usuario';
+    document.getElementById('sidebarEmail').textContent = profile.email  || '';
+    document.getElementById('sidebarAvatar').textContent = (profile.nombre || profile.email || '?')[0].toUpperCase();
+    document.getElementById('memberSince').textContent  = profile.fechaRegistro || '-';
+    document.getElementById('cartItemsCount').textContent = getCart().reduce(function(s,i){ return s + i.quantity; }, 0);
+
+    // Llenar perfil
+    document.getElementById('profileNombre').value = profile.nombre || '';
+    document.getElementById('profileEmail').value  = profile.email  || '';
+    document.getElementById('profileTel').value    = profile.telefono  || '';
+    document.getElementById('profileDir').value    = profile.direccion || '';
+
+    // Estado resena
+    getUserReview(function(r) {
+        document.getElementById('reviewStatus').textContent = r ? (r.aprobada ? 'Publicada' : 'Pendiente') : 'Sin reseña';
+    });
+
+    // Si viene con hash
+    if (window.location.hash === '#resena') {
+        document.getElementById('resenaMenuLink').click();
+    }
+}
+
+function switchTab(tab) {
+    document.getElementById('loginForm').classList.toggle('active', tab === 'login');
+    document.getElementById('registerForm').classList.toggle('active', tab === 'register');
+    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+    document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+    document.getElementById('loginError').style.display    = 'none';
+    document.getElementById('registerError').style.display = 'none';
+}
+
+function setLoading(btnId, loading) {
+    var btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.disabled = loading;
+    btn.innerHTML = loading
+        ? '<i class="fas fa-spinner fa-spin"></i> Procesando...'
+        : (btnId === 'loginBtn' ? '<i class="fas fa-sign-in-alt"></i> Entrar' : '<i class="fas fa-user-plus"></i> Crear Cuenta');
+}
+
+function doLogin() {
+    var email = document.getElementById('loginEmail').value.trim();
+    var pass  = document.getElementById('loginPass').value;
+    var errEl = document.getElementById('loginError');
+
+    if (!email || !pass) {
+        errEl.textContent = 'Por favor llena todos los campos.';
+        errEl.style.display = 'block'; return;
+    }
+    setLoading('loginBtn', true);
+    loginUser(email, pass).then(function(result) {
+        setLoading('loginBtn', false);
+        if (!result.ok) {
+            errEl.textContent = result.msg;
+            errEl.style.display = 'block'; return;
+        }
+        errEl.style.display = 'none';
+        showNotification('Sesion iniciada correctamente', 'success');
+    });
+}
+
+function doRegister() {
+    var nombre = document.getElementById('regNombre').value.trim();
+    var email  = document.getElementById('regEmail').value.trim();
+    var pass   = document.getElementById('regPass').value;
+    var pass2  = document.getElementById('regPass2').value;
+    var errEl  = document.getElementById('registerError');
+    var okEl   = document.getElementById('registerSuccess');
+
+    errEl.style.display = 'none'; okEl.style.display = 'none';
+
+    if (!email || !pass || !pass2) {
+        errEl.textContent = 'Por favor llena todos los campos obligatorios.';
+        errEl.style.display = 'block'; return;
+    }
+    if (pass !== pass2) {
+        errEl.textContent = 'Las contrasenas no coinciden.';
+        errEl.style.display = 'block'; return;
+    }
+    if (pass.length < 6) {
+        errEl.textContent = 'La contrasena debe tener minimo 6 caracteres.';
+        errEl.style.display = 'block'; return;
+    }
+
+    setLoading('registerBtn', true);
+    registerUser(email, pass, nombre).then(function(result) {
+        setLoading('registerBtn', false);
+        if (!result.ok) {
+            errEl.textContent = result.msg;
+            errEl.style.display = 'block'; return;
+        }
+        okEl.textContent = 'Cuenta creada exitosamente. Bienvenido a Smart Market!';
+        okEl.style.display = 'block';
+        showNotification('Cuenta creada! Bienvenido', 'success');
+    });
+}
+
+function showForgotPassword() {
+    document.getElementById('forgotModal').style.display = 'flex';
+    document.getElementById('forgotMsg').style.display = 'none';
+    document.getElementById('forgotEmail').value = document.getElementById('loginEmail').value || '';
+}
+
+function doForgotPassword() {
+    var email = document.getElementById('forgotEmail').value.trim();
+    var msgEl = document.getElementById('forgotMsg');
+    if (!email) { msgEl.textContent='Ingresa tu correo.'; msgEl.style.background='#fee'; msgEl.style.color='var(--rojo)'; msgEl.style.display='block'; return; }
+    sendPasswordReset(email).then(function(r) {
+        if (r.ok) {
+            msgEl.textContent = 'Correo enviado! Revisa tu bandeja de entrada.';
+            msgEl.style.background = '#d4edda'; msgEl.style.color = '#155724';
+        } else {
+            msgEl.textContent = r.msg || 'Error al enviar correo.';
+            msgEl.style.background = '#fee'; msgEl.style.color = 'var(--rojo)';
+        }
+        msgEl.style.display = 'block';
+    });
+}
+
+function showSection(name, el) {
+    document.querySelectorAll('.account-section').forEach(function(s){ s.classList.remove('active'); });
+    document.querySelectorAll('.sidebar-menu a').forEach(function(a){ a.classList.remove('active'); });
+    document.getElementById(name + 'Section').classList.add('active');
+    if (el) el.classList.add('active');
+    if (name === 'resena') renderResenaForm();
+}
+
+function saveProfile() {
+    var user = getCurrentUser();
+    if (!user) return;
+    var nombre = document.getElementById('profileNombre').value.trim();
+    var tel    = document.getElementById('profileTel').value.trim();
+    var dir    = document.getElementById('profileDir').value.trim();
+
+    var updates = { nombre: nombre, telefono: tel, direccion: dir };
+    firebase.firestore().collection('users').doc(user.uid).update(updates)
+        .then(function() {
+            showNotification('Perfil actualizado correctamente', 'success');
+            document.getElementById('sidebarName').textContent = nombre || user.email;
+            if (nombre) user.updateProfile({ displayName: nombre });
+        })
+        .catch(function() { showNotification('Error al guardar. Intenta de nuevo.', 'error'); });
+}
+
+// ── RESENAS ──────────────────────────────────────────────────
+function renderResenaForm() {
+    var wrap = document.getElementById('resenaFormWrap');
+    if (!wrap) return;
+    var user = getCurrentUser();
+    if (!user) return;
+
+    getUserReview(function(myReview) {
+        if (myReview) {
+            wrap.innerHTML =
+                '<div style="background:var(--gris-claro);padding:24px;border-radius:var(--radius);margin-bottom:24px;">' +
+                '<div style="margin-bottom:12px;"><span style="font-size:1.3rem;color:#f39c12;">' + renderStars(myReview.rating) + '</span></div>' +
+                (myReview.titulo ? '<strong style="display:block;margin-bottom:6px;">' + myReview.titulo + '</strong>' : '') +
+                '<p style="color:var(--gris-texto);font-size:0.92rem;font-style:italic;margin-bottom:10px;">"' + myReview.comentario + '"</p>' +
+                '<span style="font-size:0.78rem;color:var(--gris-texto);">Enviada el ' + (myReview.fechaStr || '') + '</span><br>' +
+                '<span style="display:inline-block;margin-top:8px;padding:4px 14px;border-radius:20px;font-size:0.8rem;font-weight:600;background:' +
+                (myReview.aprobada ? '#d4edda;color:#155724' : '#fef3c7;color:#92400e') + '">' +
+                (myReview.aprobada ? 'Aprobada y publicada' : 'Pendiente de aprobacion') + '</span>' +
+                '</div>' +
+                '<div style="display:flex;gap:12px;">' +
+                '<button class="btn btn-outline" style="font-size:0.88rem;" onclick="editResena()"><i class="fas fa-edit"></i> Editar</button>' +
+                '<button class="btn" style="font-size:0.88rem;background:#ef4444;color:white;border-radius:50px;padding:10px 20px;" onclick="borrarResena()"><i class="fas fa-trash"></i> Eliminar</button>' +
+                '</div>';
+        } else {
+            wrap.innerHTML =
+                '<div style="margin-bottom:20px;">' +
+                '<p style="font-weight:600;margin-bottom:10px;">Calificacion *</p>' +
+                '<div id="starRating" style="display:flex;gap:8px;font-size:2rem;cursor:pointer;">' +
+                '<span class="star-opt" data-val="1" onclick="selectStar(1)" style="color:#ccc;">&#9733;</span>' +
+                '<span class="star-opt" data-val="2" onclick="selectStar(2)" style="color:#ccc;">&#9733;</span>' +
+                '<span class="star-opt" data-val="3" onclick="selectStar(3)" style="color:#ccc;">&#9733;</span>' +
+                '<span class="star-opt" data-val="4" onclick="selectStar(4)" style="color:#ccc;">&#9733;</span>' +
+                '<span class="star-opt" data-val="5" onclick="selectStar(5)" style="color:#ccc;">&#9733;</span>' +
+                '</div>' +
+                '<input type="hidden" id="selectedRating" value="0">' +
+                '</div>' +
+                '<div class="form-group">' +
+                '<label>Titulo (opcional)</label>' +
+                '<input type="text" id="resenaTitle" placeholder="Ej: Excelente servicio" maxlength="60">' +
+                '</div>' +
+                '<div class="form-group">' +
+                '<label>Tu comentario * (minimo 10 caracteres)</label>' +
+                '<textarea id="resenaText" placeholder="Cuentanos tu experiencia en Smart Market..." style="min-height:130px;" maxlength="500"></textarea>' +
+                '</div>' +
+                '<button class="btn btn-primary" onclick="enviarResena()">' +
+                '<i class="fas fa-paper-plane"></i> Enviar Reseña</button>';
+        }
+    });
+}
+
+function selectStar(val) {
+    document.getElementById('selectedRating').value = val;
+    document.querySelectorAll('.star-opt').forEach(function(s) {
+        s.style.color = parseInt(s.getAttribute('data-val')) <= val ? '#f39c12' : '#ccc';
+    });
+}
+
+function enviarResena() {
+    var rating     = parseInt(document.getElementById('selectedRating').value);
+    var titulo     = document.getElementById('resenaTitle').value;
+    var comentario = document.getElementById('resenaText').value.trim();
+    var msgEl      = document.getElementById('resenaMsg');
+
+    submitReview(rating, titulo, comentario).then(function(result) {
+        if (!result.ok) {
+            msgEl.textContent = result.msg;
+            msgEl.style.background = '#fee'; msgEl.style.color = 'var(--rojo)';
+            msgEl.style.display = 'block'; return;
+        }
+        msgEl.textContent = 'Reseña enviada. Sera visible cuando el administrador la apruebe.';
+        msgEl.style.background = '#d4edda'; msgEl.style.color = '#155724';
+        msgEl.style.display = 'block';
+        setTimeout(function() { renderResenaForm(); }, 1000);
+    });
+}
+
+function editResena() {
+    var user = getCurrentUser();
+    if (!user) return;
+    getUserReview(function(r) {
+        if (!r) return;
+        deleteReview(r.id).then(function() { renderResenaForm(); });
+    });
+}
+
+function borrarResena() {
+    if (!confirm('Eliminar tu reseña permanentemente?')) return;
+    var user = getCurrentUser();
+    if (!user) return;
+    getUserReview(function(r) {
+        if (!r) return;
+        deleteReview(r.id).then(function() {
+            showNotification('Reseña eliminada', 'info');
+            renderResenaForm();
+        });
+    });
+}
+</script>
+</body>
+</html>

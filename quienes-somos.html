@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quienes Somos - Smart Market</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles2.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<div class="top-bar"><div class="container"><div class="top-bar-content">
+  <div class="contact-info">
+    <span><i class="fas fa-phone"></i> 56 3621 7324</span>
+    <span><i class="fas fa-envelope"></i> 666smartmarket666@gmail.com</span>
+  </div>
+  <div class="social-links">
+    <a href="https://facebook.com/TU_PAGINA" target="_blank"><i class="fab fa-facebook"></i></a>
+    <a href="https://www.instagram.com/market8766/?utm_source=ig_web_button_share_sheet" target="_blank"><i class="fab fa-instagram"></i></a>
+    <a href="https://wa.me/5215636217324" target="_blank"><i class="fab fa-whatsapp"></i></a>
+  </div>
+</div></div></div>
+
+<header class="main-header" id="mainHeader">
+  <div class="header-inner container">
+    <div class="logo-block">
+      <img src="imagenes/Logo.png" alt="Smart Market" class="logo-img" onerror="this.style.display='none'">
+      <div class="logo-text">
+        <div class="logo-name"><span class="logo-smart">Smart</span><span class="logo-market">Market</span></div>
+        <p class="logo-sub">Abarrotes &amp; Cremeria</p>
+      </div>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Buscar productos...">
+      <button class="search-btn"><i class="fas fa-search"></i></button>
+    </div>
+    <div class="header-actions">
+      <a href="mi-cuenta.html" class="header-btn" id="accountBtn">
+        <i class="fas fa-user-circle"></i><span id="headerUserLabel">Mi Cuenta</span>
+      </a>
+      <a href="pedidos.html" class="header-btn cart-btn">
+        <i class="fas fa-shopping-bag"></i><span>Carrito</span><span class="cart-count">0</span>
+      </a>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+  <nav class="main-nav" id="mainNav">
+    <div class="container"><ul>
+      <li><a href="index.html"><i class="fas fa-home"></i> Inicio</a></li>
+      <li><a href="quienes-somos.html" class="active"><i class="fas fa-store"></i> Nosotros</a></li>
+      <li><a href="catalogo.html"><i class="fas fa-th-large"></i> Catalogo</a></li>
+      <li><a href="pedidos.html"><i class="fas fa-shopping-bag"></i> Pedido</a></li>
+      <li><a href="contacto.html"><i class="fas fa-map-marker-alt"></i> Contacto</a></li>
+    </ul></div>
+  </nav>
+</header>
+
+<div class="page-header">
+  <h1><i class="fas fa-store"></i> Quienes Somos</h1>
+  <p>Conoce nuestra historia, misión y valores</p>
+</div>
+
+<div style="max-width:940px;margin:0 auto;padding:48px 20px 0;">
+
+  <div class="about-section">
+    <h2>Nuestra Historia</h2>
+    <p><strong>Smart Market</strong> nació con una visión clara: ser la tienda de abarrotes y cremeria de confianza para nuestra comunidad. Mas que un negocio, somos un espacio donde las familias encuentran productos de calidad, atención personalizada y los mejores precios del mercado.</p>
+    <p>Fundada por <strong>Omar Hernandez Dorado</strong>, Smart Market comenzo como un pequeño emprendimiento con grandes sueños. Con dedicación, esfuerzo y un compromiso inquebrantable con la calidad, hemos crecido para convertirnos en una referencia en la zona.</p>
+  </div>
+
+  <div class="about-section">
+    <h2>Misión</h2>
+    <p>Brindar a la comunidad productos de consumo básico de calidad, a traves de un servicio responsable, cercano y accesible, ofreciendo un espacio comercial seguro y familiar que contribuya al bienestar de los clientes y fomente una convivencia sana dentro del entorno social.</p>
+  </div>
+
+  <div class="about-section">
+    <h2>Visión</h2>
+    <p>Ser una microempresa reconocida en la comunidad por su compromiso con la venta responsable, la atención al cliente y la creación de un ambiente confiable y adecuado para todo público, consolidandose como una tienda de referencia dentro de su entorno local.</p>
+  </div>
+
+  <div class="about-section">
+    <h2>Nuestros Valores</h2>
+    <div class="valores-grid">
+      <div class="valor-card"><h3>Calidad</h3><p>Solo ofrecemos productos que nosotros mismos comprariamos para nuestras familias.</p></div>
+      <div class="valor-card"><h3>Frescura</h3><p>Nuestros productos de cremeria son renovados diariamente para garantizar su frescura.</p></div>
+      <div class="valor-card"><h3>Honestidad</h3><p>Precios justos y transparentes en todo momento, sin sorpresas.</p></div>
+      <div class="valor-card"><h3>Servicio</h3><p>Tratamos a cada cliente como parte de nuestra familia.</p></div>
+      <div class="valor-card"><h3>Compromiso</h3><p>Con nuestra comunidad, nuestros clientes y el medio ambiente.</p></div>
+      <div class="valor-card"><h3>Excelencia</h3><p>Buscamos la mejora continua en cada aspecto de nuestro servicio.</p></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FUNDADOR -->
+<div style="max-width:580px;margin:0 auto 60px;padding:0 20px;">
+  <div class="team-card">
+    <div style="width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:2rem;font-weight:700;font-family:'Playfair Display',serif;color:white;">OH</div>
+    <h3>Omar Hernández Dorado</h3>
+    <p class="role">Gerente General y Fundador</p>
+    <p>Con años de experiencia en el sector y un profundo conocimiento de las necesidades de la comunidad, Omar lidera Smart Market con pasión y dedicación, asegurando que cada cliente reciba la mejor atención y productos de calidad.</p>
+  </div>
+</div>
+
+<footer class="main-footer"><div class="container">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo"><span class="logo-smart">Smart</span><span class="logo-market">Market</span></div>
+      <p>Tu tienda de abarrotes y cremeria de confianza.</p>
+      <div class="footer-social">
+        <a href="https://facebook.com/TU_PAGINA" target="_blank"><i class="fab fa-facebook-f"></i></a>
+        <a href="https://www.instagram.com/market8766/?utm_source=ig_web_button_share_sheet" target="_blank"><i class="fab fa-instagram"></i></a>
+        <a href="https://wa.me/5215636217324" target="_blank"><i class="fab fa-whatsapp"></i></a>
+      </div>
+    </div>
+    <div class="footer-col"><h4>Navegacion</h4><ul>
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="catalogo.html">Catalogo</a></li>
+      <li><a href="contacto.html">Contacto</a></li>
+    </ul></div>
+    <div class="footer-col"><h4>Horarios</h4>
+      <ul class="schedule-list">
+        <li><span>Lunes - Domingo</span><strong>9:00 AM - 10:00 PM</strong></li>
+    </div>
+    <div class="footer-col"><h4>Contacto</h4><ul>
+      <li><i class="fas fa-phone"></i> 56 3621 7324</li>
+      <li><i class="fas fa-envelope"></i> 666smartmarket666@gmail.com</li>
+    </ul></div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 Smart Market. Todos los derechos reservados.</p>
+    <p>Gerente: <strong>Omar Hernandez Dorado</strong></p>
+  </div>
+</div></footer>
+
+<a href="https://wa.me/5215636217324" class="whatsapp-float" target="_blank"><i class="fab fa-whatsapp"></i></a>
+<script src="script.js"></script>
+</body>
+</html>

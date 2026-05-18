@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrador - Smart Market</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles2.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+</head>
+<body style="background:var(--gris-claro);">
+
+<!-- ===== ACCESO BLOQUEADO (se muestra si no eres admin) ===== -->
+<div id="accessDenied" style="display:none; min-height:100vh; display:flex; align-items:center; justify-content:center; flex-direction:column; text-align:center; padding:40px;">
+    <i class="fas fa-lock" style="font-size:5rem; color:var(--rojo); margin-bottom:20px;"></i>
+    <h2 style="font-family:'Playfair Display',serif; font-size:2rem; margin-bottom:10px;">Acceso Restringido</h2>
+    <p style="color:var(--gris-texto); margin-bottom:24px;">Solo el administrador puede acceder a este panel.</p>
+    <a href="mi-cuenta.html" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Iniciar Sesión</a>
+</div>
+
+<!-- ===== PANEL ADMIN ===== -->
+<div id="adminPanel" style="display:none;">
+    <div class="admin-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+            <div class="admin-sidebar-header">
+                <h2><span style="color:var(--rojo-claro)">Smart</span>Market</h2>
+                <p>Panel de Administración</p>
+            </div>
+            <nav class="admin-nav">
+                <a href="#" class="active" onclick="showAdminSection('dashboard', this)">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="#" onclick="showAdminSection('users', this)">
+                    <i class="fas fa-users"></i> Usuarios
+                </a>
+                <a href="#" onclick="showAdminSection('addUser', this)">
+                    <i class="fas fa-user-plus"></i> Agregar Usuario
+                </a>
+                <a href="#" onclick="showAdminSection('reviews', this)">
+                    <i class="fas fa-star"></i> Reseñas
+                    <span id="pendingBadge" style="display:none;background:#ef4444;color:white;border-radius:50px;font-size:0.72rem;padding:2px 8px;margin-left:auto;"></span>
+                </a>
+                <a href="#" onclick="showAdminSection('settings', this)">
+                    <i class="fas fa-cog"></i> Configuración
+                </a>
+                <a href="index.html">
+                    <i class="fas fa-store"></i> Ver Tienda
+                </a>
+                <a href="#" onclick="adminLogout()" style="margin-top:auto; color:#ef4444!important">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </nav>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="admin-main">
+
+            <!-- DASHBOARD -->
+            <div class="admin-section active" id="dashboardSection">
+                <div class="admin-header">
+                    <div>
+                        <h1>Dashboard</h1>
+                        <p style="color:var(--gris-texto); font-size:0.9rem;">Bienvenido al panel de control, <strong id="adminWelcomeName">Admin</strong></p>
+                    </div>
+                </div>
+                <div class="admin-stats" id="dashStats"></div>
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3><i class="fas fa-users"></i> Usuarios Recientes</h3>
+                        <button class="btn btn-outline" style="font-size:0.82rem; padding:7px 16px;" onclick="showAdminSection('users', null)">Ver todos</button>
+                    </div>
+                    <div id="recentUsersTable"></div>
+                </div>
+            </div>
+
+            <!-- USUARIOS -->
+            <div class="admin-section" id="usersSection">
+                <div class="admin-header">
+                    <h1>Gestión de Usuarios</h1>
+                </div>
+                <div class="admin-card">
+                    <div class="admin-search">
+                        <input type="text" id="userSearchInput" placeholder="Buscar por nombre, usuario o correo..." oninput="renderUsersTable()">
+                        <button class="btn btn-primary" style="padding:10px 20px; font-size:0.88rem;" onclick="renderUsersTable()">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                    </div>
+                    <div id="usersTableWrapper" style="overflow-x:auto;"></div>
+                </div>
+            </div>
+
+            <!-- AGREGAR USUARIO -->
+            <div class="admin-section" id="addUserSection">
+                <div class="admin-header"><h1>Agregar Usuario</h1></div>
+                <div class="admin-card" style="max-width:520px;">
+                    <div id="addUserMsg" style="display:none; padding:10px; border-radius:8px; margin-bottom:16px; font-size:0.9rem;"></div>
+                    <div class="form-group">
+                        <label>Nombre completo</label>
+                        <input type="text" id="newNombre" placeholder="Nombre del usuario">
+                    </div>
+                    <div class="form-group">
+                        <label>Usuario *</label>
+                        <input type="text" id="newUsername" placeholder="nombre_usuario" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Correo electrónico *</label>
+                        <input type="email" id="newEmail" placeholder="correo@ejemplo.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña *</label>
+                        <input type="password" id="newPass" placeholder="Mínimo 6 caracteres" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Rol</label>
+                        <select id="newRole">
+                            <option value="user">Usuario normal</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="adminAddUser()" style="width:100%;">
+                        <i class="fas fa-user-plus"></i> Crear Usuario
+                    </button>
+                </div>
+            </div>
+
+            <!-- RESEÑAS -->
+            <div class="admin-section" id="reviewsSection">
+                <div class="admin-header">
+                    <div>
+                        <h1>Moderación de Reseñas</h1>
+                        <p style="color:var(--gris-texto); font-size:0.9rem;">Aprueba o rechaza las reseñas antes de que aparezcan en la página principal</p>
+                    </div>
+                </div>
+
+                <!-- Tabs pendientes / aprobadas -->
+                <div style="display:flex; gap:8px; margin-bottom:24px;">
+                    <button class="btn btn-primary" id="tabPending" onclick="showReviewTab('pending')" style="font-size:0.85rem;">
+                        <i class="fas fa-clock"></i> Pendientes <span id="pendingCount" style="background:rgba(255,255,255,0.3);border-radius:50px;padding:1px 8px;margin-left:4px;">0</span>
+                    </button>
+                    <button class="btn btn-outline" id="tabApproved" onclick="showReviewTab('approved')" style="font-size:0.85rem;">
+                        <i class="fas fa-check-circle"></i> Aprobadas <span id="approvedCount" style="background:rgba(0,0,0,0.08);border-radius:50px;padding:1px 8px;margin-left:4px;">0</span>
+                    </button>
+                </div>
+
+                <div class="admin-card" id="reviewsContent"></div>
+            </div>
+
+            <!-- CONFIGURACIÓN -->
+            <div class="admin-section" id="settingsSection">
+                <div class="admin-header"><h1>Configuración</h1></div>
+                <div class="admin-card" style="max-width:560px;">
+                    <h3 style="margin-bottom:20px; color:var(--negro);">Cambiar contraseña de administrador</h3>
+                    <p style="color:var(--gris-texto); font-size:0.88rem; margin-bottom:20px;">
+                        ⚠️ La contraseña del administrador está en el archivo <code>script.js</code>,
+                        línea: <strong>const ADMIN_PASS = 'SmartAdmin2026';</strong><br>
+                        Cámbiala directamente en el código con cualquier editor de texto.
+                    </p>
+                    <div style="background:var(--negro); color:#a3e635; padding:16px; border-radius:8px; font-family:monospace; font-size:0.88rem; line-height:1.7;">
+                        // En script.js, busca estas líneas:<br>
+                        const ADMIN_USER = 'admin'; <span style="color:#888">// ← cambia el nombre</span><br>
+                        const ADMIN_PASS = 'SmartAdmin2026'; <span style="color:#888">// ← cambia la contraseña</span>
+                    </div>
+                    <div style="margin-top:24px; padding:16px; background:#fef9ec; border-radius:8px; border:1px solid #fde68a; font-size:0.88rem;">
+                        <strong><i class="fas fa-lightbulb" style="color:var(--dorado)"></i> Tip:</strong>
+                        Los datos de usuarios registrados se guardan en el navegador (localStorage).
+                        Si quieres que estén en una base de datos real para que no se borren,
+                        necesitarás conectar un servidor (Firebase, Supabase, etc.) en el futuro.
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+// ── VERIFICAR ACCESO ──────────────────────────────────────────
+function checkAdminAccess() {
+    const user = getCurrentUser();
+    if (!user || user.role !== 'admin') {
+        document.getElementById('accessDenied').style.display = 'flex';
+        document.getElementById('adminPanel').style.display = 'none';
+        return false;
+    }
+    document.getElementById('accessDenied').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'block';
+    document.getElementById('adminWelcomeName').textContent = user.nombre || user.username;
+    return true;
+}
+
+// ── NAVEGACIÓN ───────────────────────────────────────────────
+function showAdminSection(name, el) {
+    document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.admin-nav a').forEach(a => a.classList.remove('active'));
+    document.getElementById(name + 'Section').classList.add('active');
+    if (el) el.classList.add('active');
+    if (name === 'dashboard') renderDashboard();
+    if (name === 'users') renderUsersTable();
+    if (event) event.preventDefault();
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────
+function renderDashboard() {
+    const users = getUsers();
+    const activos  = users.filter(u => u.activo).length;
+    const bloqueados = users.filter(u => !u.activo).length;
+    const admins   = users.filter(u => u.role === 'admin').length;
+
+    document.getElementById('dashStats').innerHTML = `
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon red"><i class="fas fa-users"></i></div>
+            <div><div class="admin-stat-number">${users.length}</div><div class="admin-stat-label">Total usuarios</div></div>
+        </div>
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon green"><i class="fas fa-user-check"></i></div>
+            <div><div class="admin-stat-number">${activos}</div><div class="admin-stat-label">Activos</div></div>
+        </div>
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon dark"><i class="fas fa-user-slash"></i></div>
+            <div><div class="admin-stat-number">${bloqueados}</div><div class="admin-stat-label">Bloqueados</div></div>
+        </div>
+        <div class="admin-stat-card">
+            <div class="admin-stat-icon orange"><i class="fas fa-shield-alt"></i></div>
+            <div><div class="admin-stat-number">${admins}</div><div class="admin-stat-label">Administradores</div></div>
+        </div>
+    `;
+
+    const recent = [...users].reverse().slice(0, 5);
+    document.getElementById('recentUsersTable').innerHTML = buildUsersTable(recent);
+}
+
+// ── TABLA DE USUARIOS ─────────────────────────────────────────
+function renderUsersTable() {
+    const query = (document.getElementById('userSearchInput')?.value || '').toLowerCase();
+    let users = getUsers();
+    if (query) {
+        users = users.filter(u =>
+            u.username.toLowerCase().includes(query) ||
+            u.email.toLowerCase().includes(query) ||
+            (u.nombre || '').toLowerCase().includes(query)
+        );
+    }
+    document.getElementById('usersTableWrapper').innerHTML = buildUsersTable(users, true);
+}
+
+function buildUsersTable(users, showActions = false) {
+    if (!users.length) return '<p style="padding:30px; text-align:center; color:var(--gris-texto);">No se encontraron usuarios.</p>';
+    return `
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Usuario</th>
+                    <th>Correo</th>
+                    <th>Registro</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    ${showActions ? '<th>Acciones</th>' : ''}
+                </tr>
+            </thead>
+            <tbody>
+                ${users.map(u => `
+                    <tr>
+                        <td>${u.nombre || '—'}</td>
+                        <td><strong>${u.username}</strong></td>
+                        <td>${u.email}</td>
+                        <td>${u.fechaRegistro || '—'}</td>
+                        <td>
+                            <span class="badge ${u.role === 'admin' ? 'badge-admin' : ''}">
+                                ${u.role === 'admin' ? '👑 Admin' : '👤 Usuario'}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge ${u.activo ? 'badge-active' : 'badge-blocked'}">
+                                ${u.activo ? '✅ Activo' : '🚫 Bloqueado'}
+                            </span>
+                        </td>
+                        ${showActions ? `
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn-sm ${u.activo ? 'btn-sm-dark' : 'btn-sm-green'}"
+                                    onclick="toggleBlock(${u.id})">
+                                    ${u.activo ? 'Bloquear' : 'Activar'}
+                                </button>
+                                <button class="btn-sm btn-sm-dark"
+                                    onclick="toggleRole(${u.id})">
+                                    ${u.role === 'admin' ? 'Quitar admin' : 'Hacer admin'}
+                                </button>
+                                <button class="btn-sm btn-sm-red"
+                                    onclick="deleteUser(${u.id})">
+                                    Eliminar
+                                </button>
+                            </div>
+                        </td>` : ''}
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+}
+
+// ── ACCIONES DE USUARIO ───────────────────────────────────────
+function toggleBlock(id) {
+    const users = getUsers();
+    const u = users.find(u => u.id == id);
+    if (!u) return;
+    u.activo = !u.activo;
+    saveUsers(users);
+    showNotification(u.activo ? `${u.username} activado` : `${u.username} bloqueado`, u.activo ? 'success' : 'info');
+    renderUsersTable();
+}
+
+function toggleRole(id) {
+    const users = getUsers();
+    const u = users.find(u => u.id == id);
+    if (!u) return;
+    u.role = u.role === 'admin' ? 'user' : 'admin';
+    saveUsers(users);
+    showNotification(`Rol de ${u.username} cambiado a ${u.role}`, 'info');
+    renderUsersTable();
+}
+
+function deleteUser(id) {
+    const users = getUsers();
+    const u = users.find(u => u.id == id);
+    if (!u) return;
+    if (!confirm(`¿Eliminar permanentemente al usuario "${u.username}"?`)) return;
+    saveUsers(users.filter(u => u.id != id));
+    showNotification(`Usuario ${u.username} eliminado`, 'info');
+    renderUsersTable();
+}
+
+function adminAddUser() {
+    const nombre   = document.getElementById('newNombre').value.trim();
+    const username = document.getElementById('newUsername').value.trim();
+    const email    = document.getElementById('newEmail').value.trim();
+    const pass     = document.getElementById('newPass').value;
+    const role     = document.getElementById('newRole').value;
+    const msgEl    = document.getElementById('addUserMsg');
+
+    const result = registerUser(username, email, pass, nombre);
+    if (!result.ok) {
+        msgEl.textContent = result.msg;
+        msgEl.style.background = '#fee'; msgEl.style.color = 'var(--rojo)'; msgEl.style.display = 'block';
+        return;
+    }
+    // Asignar rol
+    if (role === 'admin') {
+        const users = getUsers();
+        const u = users.find(u => u.id === result.user.id);
+        if (u) { u.role = 'admin'; saveUsers(users); }
+    }
+    msgEl.textContent = `✅ Usuario "${username}" creado correctamente.`;
+    msgEl.style.background = '#d4edda'; msgEl.style.color = '#155724'; msgEl.style.display = 'block';
+    document.getElementById('newNombre').value = '';
+    document.getElementById('newUsername').value = '';
+    document.getElementById('newEmail').value = '';
+    document.getElementById('newPass').value = '';
+    document.getElementById('newRole').value = 'user';
+    setTimeout(() => msgEl.style.display = 'none', 4000);
+}
+
+function adminLogout() {
+    logout();
+}
+
+// ── RESEÑAS ───────────────────────────────────────────────────
+let currentReviewTab = 'pending';
+
+function showReviewTab(tab) {
+    currentReviewTab = tab;
+    document.getElementById('tabPending').className  = tab === 'pending'  ? 'btn btn-primary'  : 'btn btn-outline';
+    document.getElementById('tabApproved').className = tab === 'approved' ? 'btn btn-primary'  : 'btn btn-outline';
+    renderReviews();
+}
+
+function renderReviews() {
+    const all      = getReviews();
+    const pending  = all.filter(r => !r.aprobada);
+    const approved = all.filter(r => r.aprobada);
+
+    document.getElementById('pendingCount').textContent  = pending.length;
+    document.getElementById('approvedCount').textContent = approved.length;
+
+    // Badge en sidebar
+    const badge = document.getElementById('pendingBadge');
+    if (pending.length > 0) {
+        badge.textContent = pending.length;
+        badge.style.display = 'inline';
+    } else {
+        badge.style.display = 'none';
+    }
+
+    const list = currentReviewTab === 'pending' ? pending : approved;
+    const container = document.getElementById('reviewsContent');
+
+    if (!list.length) {
+        container.innerHTML = `<div style="padding:40px;text-align:center;color:var(--gris-texto);">
+            <i class="fas fa-${currentReviewTab === 'pending' ? 'clock' : 'star'}" style="font-size:3rem;color:var(--rojo);margin-bottom:14px;display:block;"></i>
+            <p>${currentReviewTab === 'pending' ? 'No hay reseñas pendientes. ¡Todo al día!' : 'No hay reseñas aprobadas todavía.'}</p>
+        </div>`;
+        return;
+    }
+
+    container.innerHTML = list.map(r => `
+        <div style="border:1px solid #e5e7eb;border-radius:var(--radius);padding:20px;margin-bottom:16px;background:var(--blanco);">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+                <div>
+                    <div style="font-weight:700;color:var(--negro);margin-bottom:4px;">
+                        ${r.nombre || r.username}
+                        <span style="font-weight:400;font-size:0.8rem;color:var(--gris-texto);margin-left:8px;">@${r.username}</span>
+                    </div>
+                    <div style="color:#f39c12;font-size:1rem;">${renderStars(r.rating)}</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:0.78rem;color:var(--gris-texto);">${r.fecha}</div>
+                    <span class="badge ${r.aprobada ? 'badge-active' : 'badge-warning'}" style="margin-top:4px;display:inline-block;">
+                        ${r.aprobada ? '✅ Aprobada' : '⏳ Pendiente'}
+                    </span>
+                </div>
+            </div>
+            ${r.titulo ? `<div style="font-weight:600;margin-bottom:8px;color:var(--negro);">"${r.titulo}"</div>` : ''}
+            <p style="color:var(--gris-texto);font-size:0.92rem;font-style:italic;margin-bottom:16px;">"${r.comentario}"</p>
+            <div class="action-btns">
+                ${!r.aprobada ? `
+                    <button class="btn-sm btn-sm-green" onclick="adminApproveReview(${r.id})">
+                        <i class="fas fa-check"></i> Aprobar y publicar
+                    </button>` : `
+                    <button class="btn-sm btn-sm-dark" onclick="adminUnapproveReview(${r.id})">
+                        <i class="fas fa-eye-slash"></i> Quitar de la web
+                    </button>`}
+                <button class="btn-sm btn-sm-red" onclick="adminDeleteReview(${r.id})">
+                    <i class="fas fa-trash"></i> Eliminar
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function adminApproveReview(id) {
+    approveReview(id);
+    showNotification('Reseña aprobada y publicada en la página principal', 'success');
+    renderReviews();
+}
+
+function adminUnapproveReview(id) {
+    const reviews = getReviews();
+    const r = reviews.find(r => r.id == id);
+    if (r) { r.aprobada = false; saveReviews(reviews); }
+    showNotification('Reseña quitada de la página principal', 'info');
+    renderReviews();
+}
+
+function adminDeleteReview(id) {
+    if (!confirm('¿Eliminar esta reseña permanentemente?')) return;
+    deleteReview(id);
+    showNotification('Reseña eliminada', 'info');
+    renderReviews();
+}
+
+// ── ACTUALIZAR DASHBOARD CON RESEÑAS ─────────────────────────
+const _origRenderDashboard = renderDashboard;
+renderDashboard = function() {
+    _origRenderDashboard();
+    // Actualizar badge de pendientes
+    const pending = getPendingReviews().length;
+    const badge = document.getElementById('pendingBadge');
+    if (badge) {
+        badge.textContent = pending;
+        badge.style.display = pending > 0 ? 'inline' : 'none';
+    }
+    // Agregar card de reseñas pendientes al dashboard
+    const statsEl = document.getElementById('dashStats');
+    if (statsEl && !document.getElementById('reviewStatCard')) {
+        const card = document.createElement('div');
+        card.id = 'reviewStatCard';
+        card.className = 'admin-stat-card';
+        card.innerHTML = `
+            <div class="admin-stat-icon orange"><i class="fas fa-star"></i></div>
+            <div>
+                <div class="admin-stat-number">${pending}</div>
+                <div class="admin-stat-label">Reseñas pendientes</div>
+            </div>`;
+        statsEl.appendChild(card);
+    }
+};
+
+// ── ACTUALIZAR showAdminSection PARA RESEÑAS ──────────────────
+const _origShowSection = showAdminSection;
+showAdminSection = function(name, el) {
+    _origShowSection(name, el);
+    if (name === 'reviews') {
+        currentReviewTab = 'pending';
+        document.getElementById('tabPending').className  = 'btn btn-primary';
+        document.getElementById('tabApproved').className = 'btn btn-outline';
+        renderReviews();
+    }
+};
+
+// ── INICIALIZACIÓN ────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    const ok = checkAdminAccess();
+    if (ok) renderDashboard();
+});
+</script>
+</body>
+</html>
